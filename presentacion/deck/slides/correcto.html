@@ -1,0 +1,23 @@
+<section id="correcto" class="alt">
+<p class="eyebrow">Cómo medimos</p>
+<h2>Un SQL correcto no es solo el que da el número esperado</h2>
+<div class="row" style="gap:48px;align-items:flex-start">
+<div style="flex:1.25">
+<table>
+<tr><th>Chequeo</th><th>Cómo se verifica</th></tr>
+<tr><td><b>Ejecutable</b></td><td class="muted">La consulta corre sin error sobre la base</td></tr>
+<tr><td><b>Respuesta</b></td><td class="muted">Coincide con el informe del INDEC (porcentaje a 1 decimal, miles, cantidad o nombre)</td></tr>
+<tr><td><b>Tabla</b></td><td class="muted">Lee la tabla <b>individual</b></td></tr>
+<tr><td><b>Columnas</b></td><td class="muted">Usa las columnas que la pregunta necesita</td></tr>
+<tr><td><b>Ponderador</b></td><td class="muted">Suma <b>PONDERA</b> en lugar de contar filas</td></tr>
+<tr><td><b>Universo</b></td><td class="muted">El denominador selecciona exactamente las mismas filas que la referencia: se compara ejecutando, con el SQL analizado como árbol (sqlglot)</td></tr>
+</table>
+</div>
+<div class="col" style="flex:0.75;gap:20px">
+<div class="card"><h3>Estructura correcta</h3><p class="muted">Tabla, columnas, ponderador y universo.</p></div>
+<div class="card" style="border-color:#E07A2E"><h3>Caso aprobado</h3><p class="muted">Respuesta correcta <b>y</b> estructura correcta. Un número que coincide por casualidad no aprueba.</p></div>
+<div class="card"><h3>Golden set</h3><p class="muted">12 preguntas del informe del INDEC, con SQL variado, y 10 de reserva para medir generalización.</p></div>
+</div>
+</div>
+<aside>¿Qué significa que el SQL sea correcto? No comparamos el texto del SQL, porque hay muchas formas válidas de escribir la misma consulta. Comparamos dos cosas: que la respuesta coincida con la publicada por el INDEC, y que la estructura sea la correcta: tabla, columnas, ponderador y, sobre todo, el universo, que comparamos ejecutando el filtro del denominador contra el de referencia. Un caso se aprueba solo si se cumplen las dos. Ejemplo real: en una iteración, el modelo dio el número correcto en una pregunta, pero había agregado un filtro inventado que excluía un aglomerado; dio bien por casualidad y no se aprobó. Las preguntas salen del informe del INDEC, y tenemos 10 de reserva para medir generalización. ~1 minuto.</aside>
+</section>

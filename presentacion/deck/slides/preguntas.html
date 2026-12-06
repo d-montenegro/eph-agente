@@ -1,0 +1,13 @@
+<section id="preguntas">
+<p class="eyebrow">Apéndice · Preguntas</p>
+<h2>Consideraciones</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px 48px">
+<div><h3 style="font-size:26px">¿El 100% no es optimista?</h3><p class="small muted">Sí, en el golden set: los prompts se ajustaron mirándolo. Por eso medimos con 10 preguntas de reserva: el modelo grande mantiene 100% y las iteraciones de prompt bajan a 60%.</p></div>
+<div><h3 style="font-size:26px">¿Por qué no comparar el texto del SQL?</h3><p class="small muted">Hay muchas consultas válidas para una pregunta. Comparamos el resultado y la estructura, con el universo verificado por ejecución.</p></div>
+<div><h3 style="font-size:26px">¿Por qué no usar el modelo grande desde el inicio?</h3><p class="small muted">Para tener un baseline mínimo y medir qué aporta cada cambio. Con el chico se ven los errores de dominio que resolvimos con reglas.</p></div>
+<div><h3 style="font-size:26px">¿Por qué no hay capa semántica?</h3><p class="small muted">Quedó fuera del alcance. Hoy las reglas del prompt cumplen ese rol; es el siguiente paso, con un golden set más difícil para medirla.</p></div>
+<div><h3 style="font-size:26px">¿Qué pasa con una pregunta fuera del alcance?</h3><p class="small muted">El agente lo dice: ante «¿cuánto cambió respecto del trimestre anterior?» responde que la base solo tiene el 1T 2026.</p></div>
+<div><h3 style="font-size:26px">¿Es reproducible?</h3><p class="small muted">Huella SHA-256 del ZIP, temperatura 0 y proveedor fijo. El notebook corre en Colab con una clave de API.</p></div>
+</div>
+<aside>Diapositiva de respaldo, no se presenta en los 10 minutos. Tenerla a mano para la ronda de preguntas. Si preguntan por el costo: evaluar las 12 preguntas con DeepSeek V4.1 Flash cuesta unos pocos centavos de dólar; cada pregunta al agente usa 2 o 3 pasos, entre 4.500 y 7.000 tokens de entrada y entre 3 y 5,5 segundos. Si preguntan por qué Qwen 3.5 9B: es abierto, escribe SQL correcto para estas preguntas y sus errores son de dominio; Llama 3.1 8B fallaba las consultas de varios pasos y Qwen 3.5 con razonamiento tardaba unos 5 minutos por pregunta.</aside>
+</section>

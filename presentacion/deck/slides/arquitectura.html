@@ -1,0 +1,21 @@
+<section id="arquitectura">
+<p class="eyebrow">Arquitectura del prototipo</p>
+<h2>Entrada, proceso y salida: el agente consulta la base y muestra cómo llegó</h2>
+<div class="row" style="gap:0;align-items:stretch">
+<div class="step rise" style="flex:0.8"><p class="small" style="color:#2F7FC1;font-weight:600">Entrada</p><h3>Pregunta</h3><p class="muted">En lenguaje natural, desde un chat</p></div>
+<svg class="arrow" viewBox="0 0 44 24" aria-label="sigue"><path d="M4 12h30m-8-8 8 8-8 8" stroke="#2F7FC1" stroke-width="4" fill="none"/></svg>
+<div class="step rise d1" style="flex:1.4;background:#14213D;border-color:#14213D;color:#F7F6F2"><p class="small" style="color:#8CC4EE;font-weight:600">Proceso</p><h3>Agente</h3><p style="color:#C9D3E3;font-size:24px">Prompt del sistema con el esquema, los códigos, los 32 aglomerados y las reglas del dominio: ponderador, universos y tasas oficiales</p></div>
+<svg class="arrow" viewBox="0 0 44 24" aria-label="sigue"><path d="M4 12h30m-8-8 8 8-8 8" stroke="#2F7FC1" stroke-width="4" fill="none"/></svg>
+<div class="step rise d2"><p class="small" style="color:#2F7FC1;font-weight:600">Herramienta</p><h3>ejecutar_sql</h3><p class="muted">Solo SELECT o WITH, una sentencia, hasta 50 filas. Si falla, devuelve el error y el agente corrige</p></div>
+<svg class="arrow" viewBox="0 0 44 24" aria-label="sigue"><path d="M4 12h30m-8-8 8 8-8 8" stroke="#2F7FC1" stroke-width="4" fill="none"/></svg>
+<div class="step rise d3"><p class="small" style="color:#2F7FC1;font-weight:600">Datos</p><h3>SQLite</h3><p class="muted">Tabla <b>individual</b>, abierta en solo lectura</p></div>
+<svg class="arrow" viewBox="0 0 44 24" aria-label="sigue"><path d="M4 12h30m-8-8 8 8-8 8" stroke="#2F7FC1" stroke-width="4" fill="none"/></svg>
+<div class="step rise d4" style="flex:1.1"><p class="small" style="color:#2F7FC1;font-weight:600">Salida</p><h3>Respuesta auditable</h3><p class="muted">Resultado + SQL usado + supuestos (universo, Ns/Nr)</p></div>
+</div>
+<div class="row" style="margin-top:48px;gap:32px">
+<div class="card"><h3>Dónde se guardan los datos</h3><p class="muted">Base SQLite construida desde los datos de la página oficial del INDEC.</p></div>
+<div class="card"><h3>Dónde está el conocimiento</h3><p class="muted">Hoy, en las reglas del prompt. Una capa semántica (vistas y métricas curadas) queda como trabajo futuro.</p></div>
+<div class="card"><h3>Qué es hoy</h3><p class="muted">Un prototipo en un notebook, con un chat Gradio de link temporal. No es un despliegue permanente.</p></div>
+</div>
+<aside>La arquitectura es simple a propósito. Entra una pregunta. El modelo, DeepSeek V4.1 Flash, recibe en el prompt del sistema el esquema, los códigos y las reglas del dominio que salieron del EDA. Tiene una sola herramienta: ejecutar una consulta de solo lectura. Si la consulta falla o el resultado no tiene sentido, la corrige; el ciclo se corta a los 8 pasos. La salida siempre tiene tres partes: la respuesta, el SQL que usó y los supuestos, por ejemplo qué universo tomó. Dos aclaraciones honestas: todavía no hay capa semántica, el conocimiento del dominio vive en el prompt; y la interfaz es un chat Gradio con un link temporal, es decir, un prototipo y no una aplicación desplegada. ~1 minuto.</aside>
+</section>

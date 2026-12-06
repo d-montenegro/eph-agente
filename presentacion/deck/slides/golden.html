@@ -1,0 +1,28 @@
+<section id="golden">
+<p class="eyebrow">Golden set y alcance (1/2)</p>
+<h2>12 preguntas con respuesta publicada por el INDEC</h2>
+<div class="row" style="gap:48px;align-items:flex-start">
+<div style="flex:2.8">
+<table class="gq">
+<tr><th style="width:4%">#</th><th style="width:50%">Pregunta</th><th style="width:14%">Respuesta</th><th style="width:32%">Estructura SQL</th></tr>
+<tr><td>1</td><td>¿Cuál es la tasa de actividad?</td><td><b>48,6%</b></td><td class="muted">Agregación condicional sobre toda la población</td></tr>
+<tr><td>2</td><td>¿Cuántos puntos porcentuales más alta es la tasa de desocupación de las mujeres que la de los varones?</td><td><b>0,8 p.p.</b></td><td class="muted">Dos tasas en una misma consulta y resta entre agregados</td></tr>
+<tr><td>3</td><td>¿Cuál es el nivel educativo más frecuente entre los desocupados?</td><td><b>Secundario completo</b></td><td class="muted">GROUP BY por categoría, ORDER BY y LIMIT</td></tr>
+<tr><td>4</td><td>¿Cuántos puntos porcentuales de la tasa de desocupación aportan los desocupados con secundario completo?</td><td><b>2,8 p.p.</b></td><td class="muted">Subgrupo en el numerador, PEA en el denominador</td></tr>
+<tr><td>5</td><td>¿Qué proporción de los ocupados informales trabaja por cuenta propia?</td><td><b>35,7%</b></td><td class="muted">Universo definido por la formalidad del empleo</td></tr>
+<tr><td>6</td><td>¿Cuál es la tasa de ocupados demandantes de empleo?</td><td><b>15,8%</b></td><td class="muted">Condición sobre ocupados, denominador la PEA</td></tr>
+</table>
+</div>
+<div class="col" style="flex:1;gap:24px">
+<div class="row" style="gap:20px;align-items:center">
+<img src="/_blob/573057bbb8da92c78f227fd39adcd4eb" alt="Tapa del informe del INDEC «Mercado de trabajo. Tasas e indicadores socioeconómicos (EPH)», primer trimestre de 2026" style="width:120px;height:170px;object-fit:contain;border:1px solid #D5DDE8;border-radius:6px;flex:none">
+<p class="small"><b>Las respuestas están en el informe</b> «Mercado de trabajo» del 1T 2026. Con SQL escrito a mano, las 12 coinciden.</p>
+</div>
+<div class="card" style="padding:24px;flex:none">
+<h3>Alcance</h3>
+<p class="small muted">Tabla <b>individual</b>, 1er trimestre de 2026. Solo las <b>10 de 234</b> columnas necesarias para responder las preguntas: ANO4, TRIMESTRE, PONDERA, ESTADO, CH04, CAT_OCUP, EMPLEO, PP03J, NIVEL_ED y AGLOMERADO.</p>
+</div>
+</div>
+</div>
+<aside>Antes de evaluar modelos definimos el golden set: 12 preguntas cuya respuesta publica el INDEC en el informe de mercado de trabajo del primer trimestre. Las respondimos primero con SQL escrito a mano y las 12 coincidieron, lo que valida la base. El alcance queda definido por esas preguntas: la tabla de personas, un trimestre y solo las 10 columnas que hacen falta. Estas seis son sobre el total: tasas, diferencias en puntos porcentuales, el aporte de un subgrupo y un universo definido por la formalidad. ~40 segundos.</aside>
+</section>

@@ -1,0 +1,33 @@
+<section id="ejemplo">
+<p class="eyebrow">Ejemplo completo con el agente</p>
+<h2>«¿Qué proporción de los ocupados son formales?»</h2>
+<div class="row" style="gap:48px;align-items:flex-start">
+<div class="col" style="flex:1.15;gap:24px">
+<div class="card rise" style="background:#14213D;border-color:#14213D;color:#F7F6F2;flex:none">
+<p class="small" style="color:#8CC4EE;font-weight:600;margin-bottom:12px">SQL que escribió y ejecutó el agente</p>
+<pre>SELECT SUM(CASE WHEN <span style="color:#F2A260">EMPLEO = 1</span>
+           THEN <span style="color:#8CC4EE">PONDERA</span> ELSE 0 END) AS formales,
+       SUM(<span style="color:#8CC4EE">PONDERA</span>) AS ocupados,
+       ROUND(1.0 * SUM(CASE WHEN EMPLEO = 1
+             THEN PONDERA ELSE 0 END)
+             / SUM(PONDERA) * 100, 1) AS tasa_formalidad
+FROM individual
+WHERE <span style="color:#F2A260">ESTADO = 1</span>;</pre>
+</div>
+<div class="row" style="gap:24px">
+<div class="card" style="padding:24px"><p class="small"><b>ESTADO = 1</b><br><span class="muted">universo: ocupados</span></p></div>
+<div class="card" style="padding:24px"><p class="small"><b>EMPLEO = 1</b><br><span class="muted">numerador: formales</span></p></div>
+<div class="card" style="padding:24px"><p class="small"><b>SUM(PONDERA)</b><br><span class="muted">personas, no filas</span></p></div>
+</div>
+</div>
+<div class="col" style="flex:0.85;gap:24px">
+<div class="rise d1"><p class="big">55,7%</p><p class="muted" style="margin-top:8px">«El 55,7% de los ocupados son formales: unos 7.503 miles sobre 13.472 miles de ocupados.»</p></div>
+<div class="card rise d2" style="padding:24px">
+<h3>Validación</h3>
+<p class="small muted">Coincide con el cuadro 1.5 del informe del INDEC (55,7%). En sus supuestos, el agente declara el universo, que los Ns/Nr de EMPLEO quedan en el denominador y que usó SUM(PONDERA).</p>
+</div>
+<p class="small muted">2 pasos · 1 consulta · 4.437 tokens de entrada y 382 de salida · 3,1 s</p>
+</div>
+</div>
+<aside>Un ejemplo real, corrido con el agente para esta presentación. Es una pregunta que no está en el golden set. El agente escribió una sola consulta: el universo son los ocupados (ESTADO = 1, en el WHERE), el numerador los formales (EMPLEO = 1) y todo se suma con el ponderador. Respondió 55,7%, exactamente lo que publica el INDEC en el cuadro 1.5, y además dijo qué supuestos usó: el universo, el tratamiento de los no sabe / no responde y la ponderación. Eso es lo que llamamos auditable: cualquiera puede leer el SQL y los supuestos y verificar la respuesta. Tardó 3 segundos. ~1 minuto.</aside>
+</section>

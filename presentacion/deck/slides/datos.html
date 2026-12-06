@@ -1,0 +1,20 @@
+<section id="datos" class="alt" style="padding:128px 128px 160px">
+<p class="eyebrow">Datos e ingesta</p>
+<h2>Del ZIP oficial del INDEC a una base SQLite verificada</h2>
+<div class="row" style="gap:24px">
+<div class="card rise" style="padding:22px 26px;display:flex;gap:20px;align-items:center"><x-icon name="Globe" style="width:56px;height:56px;color:#2F7FC1;flex:none"></x-icon><p class="small"><b>Públicos y gratuitos.</b> <span class="muted">El INDEC publica los microdatos en su web, sin registro.</span></p></div>
+<div class="card rise d1" style="padding:22px 26px;display:flex;gap:20px;align-items:center"><x-icon name="Book" style="width:56px;height:56px;color:#2F7FC1;flex:none"></x-icon><p class="small"><b>Ya estructurados.</b> <span class="muted">Texto delimitado por «;», como un CSV, con encabezado y un diseño de registros.</span></p></div>
+<div class="card rise d2" style="padding:22px 26px;display:flex;gap:20px;align-items:center"><x-icon name="Users" style="width:56px;height:56px;color:#2F7FC1;flex:none"></x-icon><p class="small"><b>43.739 personas</b> <span class="muted">encuestadas en la tabla individual, con 234 columnas.</span></p></div>
+</div>
+<div class="row" style="gap:0;align-items:stretch;margin-top:36px">
+<div class="step rise d1"><x-icon name="Cloud" style="width:52px;height:52px;color:#E07A2E;margin-bottom:12px"></x-icon><h3>1. Descarga</h3><p class="muted">ZIP de microdatos de la página del INDEC, configurado por año y trimestre (2026, 1). Pesa 3,4 MB.</p></div>
+<svg class="arrow" viewBox="0 0 44 24" aria-label="sigue"><path d="M4 12h30m-8-8 8 8-8 8" stroke="#2F7FC1" stroke-width="4" fill="none"/></svg>
+<div class="step rise d2"><x-icon name="Verified" style="width:52px;height:52px;color:#E07A2E;margin-bottom:12px"></x-icon><h3>2. Integridad</h3><p class="muted">Huella SHA-256 del ZIP: si no coincide, no se usa.</p></div>
+<svg class="arrow" viewBox="0 0 44 24" aria-label="sigue"><path d="M4 12h30m-8-8 8 8-8 8" stroke="#2F7FC1" stroke-width="4" fill="none"/></svg>
+<div class="step rise d3"><x-icon name="Database" style="width:52px;height:52px;color:#E07A2E;margin-bottom:12px"></x-icon><h3>3. Extracción y carga</h3><p class="muted">Dos archivos, personas y hogares → tablas <b>individual</b> y <b>hogar</b>. Números a tipo numérico sin cambiar valores; códigos especiales (9 = Ns/Nr) conservados.</p></div>
+<svg class="arrow" viewBox="0 0 44 24" aria-label="sigue"><path d="M4 12h30m-8-8 8 8-8 8" stroke="#2F7FC1" stroke-width="4" fill="none"/></svg>
+<div class="step rise d4"><x-icon name="CheckCircle" style="width:52px;height:52px;color:#E07A2E;margin-bottom:12px"></x-icon><h3>4. Validación</h3><p class="muted">Todas las filas deben ser del 1T 2026; si no, la carga falla. La base se reconstruye desde cero en cada ejecución.</p></div>
+</div>
+<p class="source">Fuente: INDEC, microdatos de la EPH, 1er trimestre de 2026.</p>
+<aside>Los datos son públicos y gratuitos: el INDEC publica los microdatos de la EPH en su web, sin registro, y ya vienen estructurados: un ZIP de 3,4 MB con dos archivos de texto delimitados por punto y coma, como un CSV, uno de personas y otro de hogares, con encabezado y un diseño de registros que documenta cada columna. La ingesta es reproducible: el notebook baja el ZIP para el año y trimestre configurados, verifica su huella SHA-256 (si el INDEC cambia el archivo, nos enteramos), carga las dos tablas en SQLite convirtiendo los números sin cambiar sus valores y conservando códigos especiales como el 9 de Ns/Nr, y verifica que todas las filas sean del trimestre elegido; si no, la carga falla. No filtramos filas en la carga. Resultado: 43.739 personas en la tabla individual. Aclaración honesta: no generamos un manifiesto aparte; la integridad se controla con la huella y la verificación de período. ~45 segundos.</aside>
+</section>

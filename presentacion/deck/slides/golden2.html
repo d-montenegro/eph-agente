@@ -1,0 +1,32 @@
+<section id="golden2">
+<p class="eyebrow">Golden set y alcance (2/2)</p>
+<h2>Preguntas elegidas para que el SQL sea variado</h2>
+<div class="row" style="gap:48px;align-items:flex-start">
+<div style="flex:2.8">
+<table class="gq">
+<tr><th style="width:4%">#</th><th style="width:50%">Pregunta</th><th style="width:14%">Respuesta</th><th style="width:32%">Estructura SQL</th></tr>
+<tr><td>7</td><td>¿Cuántos aglomerados tienen una tasa de desocupación de 9% o más?</td><td><b>5</b></td><td class="muted">GROUP BY + HAVING + COUNT sobre una subconsulta</td></tr>
+<tr><td>8</td><td>¿Cuál es la tasa de desocupación más baja entre los aglomerados?</td><td><b>0,7%</b></td><td class="muted">MIN sobre tasas agrupadas</td></tr>
+<tr><td>9</td><td>¿Qué aglomerado tiene la segunda tasa de desocupación más alta?</td><td><b>Bahía Blanca-Cerri</b></td><td class="muted">Ranking con función de ventana</td></tr>
+<tr><td>10</td><td>¿Cuántos aglomerados tienen una tasa de actividad mayor que la del total de los 31 aglomerados?</td><td><b>8</b></td><td class="muted">HAVING comparado con una subconsulta escalar</td></tr>
+<tr><td>11</td><td>¿Cuántos puntos porcentuales separan la tasa de actividad más alta y la más baja entre aglomerados?</td><td><b>13,1 p.p.</b></td><td class="muted">MAX − MIN sobre una CTE</td></tr>
+<tr><td>12</td><td>¿Cuántas personas viven en el aglomerado más poblado (en miles)?</td><td><b>13.229</b></td><td class="muted">MAX de un SUM agrupado</td></tr>
+</table>
+</div>
+<div class="col" style="flex:1;gap:24px">
+<p class="decision" style="font-size:26px">Cada pregunta exige una forma distinta de consulta, así se evalúa si el modelo construye SQL variado y no repite un solo patrón.</p>
+<div class="card" style="padding:24px;flex:none">
+<h3>Patrones cubiertos</h3>
+<ul style="margin:0;padding-left:28px;font-size:24px;line-height:1.4">
+<li>Agregaciones condicionales</li>
+<li>GROUP BY con HAVING</li>
+<li>MIN y MAX sobre grupos</li>
+<li>Subconsultas</li>
+<li>Funciones de ventana</li>
+<li>CTE</li>
+</ul>
+</div>
+</div>
+</div>
+<aside>Las otras seis preguntas son por aglomerado y obligan a consultas de dos niveles: calcular una tasa por grupo y después contarlas, tomar el mínimo, ordenarlas con una función de ventana, compararlas con el total o restar el máximo y el mínimo. Elegimos las preguntas a propósito para que el SQL sea variado: así medimos si el modelo construye consultas distintas y no repite un patrón. ~40 segundos.</aside>
+</section>

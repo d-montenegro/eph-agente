@@ -1,0 +1,23 @@
+<section id="problema">
+<p class="eyebrow">El problema</p>
+<h2>Los datos son públicos, pero preguntarles exige saber SQL y los códigos del INDEC</h2>
+<div class="row" style="gap:48px">
+<div class="col" style="flex:1.05">
+<div class="card rise" style="padding:24px"><h3>Una fuente valiosa</h3><p class="muted">La EPH es la principal encuesta socioeconómica del país: 31 aglomerados urbanos, unos 30,1 millones de personas representadas, publicada cada trimestre.</p></div>
+<div class="card rise d1" style="padding:24px"><h3>Difícil de consultar</h3><p class="muted">La tabla de personas tiene 234 columnas con códigos (<b>ESTADO = 2</b> es desocupado), un ponderador por fila y tasas que se calculan sobre universos distintos.</p></div>
+<div class="card rise d2" style="padding:24px"><h3>Nuestro objetivo</h3><p class="muted">Responder preguntas en lenguaje natural, mostrando el SQL y los supuestos para que cualquiera pueda auditar la respuesta.</p></div>
+</div>
+<div class="col" style="flex:1">
+<div class="card rise d3" style="background:#14213D;border-color:#14213D;color:#F7F6F2;flex:none">
+<p class="small" style="color:#8CC4EE;font-weight:600">«¿Cuál es la tasa de desocupación?»</p>
+<pre style="margin-top:16px;color:#F7F6F2">SELECT SUM(CASE WHEN ESTADO = 2
+           THEN PONDERA ELSE 0 END) * 1.0
+     / SUM(PONDERA)
+FROM individual
+WHERE ESTADO IN (1, 2);  -- la PEA</pre>
+</div>
+<p class="decision rise d4">Sin el <b>WHERE</b> se divide por toda la población y el resultado es otro número, igual de «razonable». El error no se ve: hay que saber la definición.</p>
+</div>
+</div>
+<aside>La EPH tiene información muy valiosa, pero para usarla hay que saber tres cosas: qué columna tiene el dato, qué significa cada código y cómo define el INDEC cada tasa. Ejemplo: la tasa de desocupación se calcula sobre la población activa (ocupados más desocupados), no sobre toda la población, y siempre sumando el ponderador. Si alguien se equivoca en el denominador, obtiene un número que parece razonable pero está mal. Por eso el objetivo no es solo responder en lenguaje natural, sino responder mostrando el SQL y los supuestos. ~1 minuto.</aside>
+</section>

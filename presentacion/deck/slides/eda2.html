@@ -1,0 +1,22 @@
+<section id="eda2" class="alt">
+<p class="eyebrow">Hallazgos del EDA (2/2)</p>
+<h2>Faltantes, Ns/Nr y códigos de aglomerado: cómo tratamos cada uno</h2>
+<div class="row" style="gap:32px;align-items:stretch">
+<div class="card rise" style="display:flex;flex-direction:column;gap:16px">
+<h3>¿Los NULL de EMPLEO son datos faltantes?</h3>
+<p class="muted">Cruce con <b>ESTADO</b>: los 24.166 NULL son exactamente los no ocupados. Todos los ocupados tienen valor.</p>
+<p class="decision" style="margin-top:auto">Por este motivo decidimos no imputarlos: son el universo de la pregunta, y el universo va explícito en cada consulta.</p>
+</div>
+<div class="card rise d1" style="display:flex;flex-direction:column;gap:16px">
+<h3>¿Conviene imputar los Ns/Nr?</h3>
+<p class="muted">En <b>EMPLEO</b> son 13 casos (0,1% de los ocupados): el peor caso mueve la proporción de formales de 55,7% a 55,8%. En <b>PP03J</b>, 53 casos: de 17,2% a 17,5% como máximo.</p>
+<p class="decision" style="margin-top:auto">Por este motivo decidimos dejarlos en el denominador, como el INDEC, para poder validar contra sus cifras.</p>
+</div>
+<div class="card rise d2" style="display:flex;flex-direction:column;gap:16px">
+<h3>¿Cómo se identifica cada aglomerado?</h3>
+<p class="muted">La base trae solo el código: 32 códigos, porque el Gran Buenos Aires se publica dividido en dos. Todos documentados, con muestras de unos 700 a más de 5.500 encuestados.</p>
+<p class="decision" style="margin-top:auto">Por este motivo decidimos agregar los nombres con una tabla de equivalencias, que también recibe el agente.</p>
+</div>
+</div>
+<aside>Tres preguntas que nos hicimos en el EDA. Los faltantes de formalidad del empleo no son faltantes: son exactamente quienes no están ocupados, porque la pregunta solo se hace a los ocupados. Los "no sabe / no responde" son tan pocos que ni el peor caso mueve el resultado más de una o tres décimas; imputarlos rompería la comparación con el INDEC, que los deja en el denominador. Y la base solo trae el código del aglomerado: los nombres los agregamos con una tabla de equivalencias, que también va en el prompt del agente para que pueda traducir «Gran Córdoba» a su código. Las muestras por aglomerado son muy desiguales, así que sus estimaciones tienen más margen de error que las del total. ~1 minuto.</aside>
+</section>

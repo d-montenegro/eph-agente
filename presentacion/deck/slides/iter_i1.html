@@ -1,0 +1,24 @@
+<section id="iter_i1">
+<p class="eyebrow">Iteración 1 · + reglas del dominio</p>
+<h2>Las definiciones del INDEC corrigen 8 de los 10 errores</h2>
+<div class="row" style="gap:48px;align-items:flex-start">
+<div class="col" style="flex:1;gap:24px">
+<div class="row rise" style="gap:40px"><div><p class="metric">9/12</p><p class="small muted">respuestas correctas</p></div><div><p class="metric">9/12</p><p class="small muted">casos aprobados</p></div><div><p class="metric">4,9 s</p><p class="small muted">por pregunta</p></div></div>
+<div class="rise d1"><h3>Análisis</h3><ul class="it"><li>Usa toda la población para la actividad y la PEA para la desocupación, también por aglomerado.</li><li>Quedan 3 errores: confunde la tasa de un grupo con la composición (2), resta la tasa al aporte (4) y pone el universo solo en el denominador (5).</li><li>La pregunta 5, que el baseline acertaba, se rompe.</li></ul></div>
+<p class="decision rise d2"><b>Conclusión:</b> las definiciones ya están en el prompt, pero el modelo escribe el SQL de una vez, sin decidir qué calcular. La siguiente iteración le pide un plan.</p>
+</div>
+<div class="col rise d3" style="flex:1.1;gap:16px">
+<div class="card" style="background:#14213D;border-color:#14213D;color:#F7F6F2;flex:none;padding:28px">
+<p class="small" style="color:#8CC4EE;font-weight:600;margin-bottom:12px">Pregunta 5 · «¿Qué proporción de los ocupados informales trabaja por cuenta propia?»</p>
+<pre>SELECT SUM(CASE WHEN CAT_OCUP = 2
+           THEN PONDERA ELSE 0 END) * 1.0
+     / SUM(CASE WHEN <span style="color:#F2A260">EMPLEO = 2</span>
+           THEN PONDERA ELSE 0 END)
+FROM individual
+WHERE ESTADO = 1;</pre>
+</div>
+<p class="small"><b>Resultado: 54,8%. Esperado: 35,7%.</b> <span class="muted">Los informales están solo en el denominador: el numerador cuenta a todos los cuentapropistas ocupados.</span></p>
+</div>
+</div>
+<aside>Primera iteración: el mismo modelo, con las reglas del dominio que salieron del EDA en el prompt: ponderación, grupos de población y cada tasa con su numerador y denominador. Sube de 1 a 9 casos aprobados, sin aumentar la latencia. Lo que queda son errores de interpretación. En el ejemplo, la regla de los informales está en el prompt, pero el modelo la aplica solo al denominador. Como la información ya está, agregar más reglas no parece la salida: la siguiente iteración le pide planificar. ~45 segundos.</aside>
+</section>

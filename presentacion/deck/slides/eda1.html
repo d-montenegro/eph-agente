@@ -1,0 +1,17 @@
+<section id="eda1">
+<p class="eyebrow">Hallazgos del EDA (1/2)</p>
+<h2>Cada fila representa a muchas personas, y algunos códigos no están documentados</h2>
+<div class="row" style="gap:48px">
+<div class="col">
+<img src="/_blob/922a8da2198f8d23f754b642ac87276f" alt="Histograma de PONDERA: la mayoría de los encuestados representa entre 100 y 1.000 personas, con una cola larga hasta 8.983" style="width:808px;height:286px;object-fit:contain;background:#FFFFFF;border-radius:12px">
+<p class="small"><b>¿Contar filas da personas?</b> No. <b>PONDERA</b> va de 23 a 8.983, sin faltantes: cada encuestado representa a un número distinto de personas.</p>
+<p class="decision">Por este motivo decidimos que toda cantidad o tasa se calcula con <b>SUM(PONDERA)</b>, nunca con <b>COUNT(*)</b>, y lo pusimos como regla en el prompt.</p>
+</div>
+<div class="col">
+<img src="/_blob/95a2cd2f8cf6b09ce24de45e91f81790" alt="Barras de CAT_OCUP: el valor 0, no documentado, tiene 23.122 casos" style="width:808px;height:286px;object-fit:contain;background:#FFFFFF;border-radius:12px">
+<p class="small"><b>¿Qué es el 0 de CAT_OCUP?</b> No figura en el diseño de registros. Cruzado con <b>ESTADO</b>: son los 23.122 fuera del universo (inactivos, menores, etc.).</p>
+<p class="decision">Por este motivo decidimos no imputarlo y filtrar con valores explícitos (<b>CAT_OCUP IN (1, 2, 4)</b>, no <b>&lt;&gt; 3</b>).</p>
+</div>
+</div>
+<aside>Dos hallazgos del análisis exploratorio que se convirtieron en decisiones. Primero, el ponderador: va de 23 a 8.983 y tiene cola larga. Contar filas no estima personas; por eso toda cantidad se calcula sumando PONDERA, y es la primera regla del prompt. Segundo, la categoría ocupacional tiene un valor 0 que no está documentado. Al cruzarlo con la condición de actividad vimos que son exactamente las personas a las que no corresponde la pregunta. No es un error de datos: no lo imputamos, pero las consultas tienen que filtrar con valores explícitos para no incluir esos ceros por accidente. ~1 minuto.</aside>
+</section>
