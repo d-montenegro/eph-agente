@@ -1,0 +1,9 @@
+flowchart TB
+    Z["ZIP oficial del INDEC"] --> I["Ingesta: SHA-256, carga, validación de período"]
+    I --> DB[("eph_1t2026.sqlite<br/>solo lectura")]
+    U["Pregunta + historial (chat Gradio)"] --> A["DeepSeek V4.1 Flash<br/>prompt del sistema: rol, alcance, formato,<br/>esquema, códigos, aglomerados, reglas del dominio"]
+    A -- "llamada a la herramienta" --> T["ejecutar_sql: solo SELECT/WITH,<br/>una sentencia, hasta 50 filas"]
+    T --> DB
+    DB --> T
+    T -- "filas o mensaje de error" --> A
+    A --> R["Respuesta + consulta + supuestos"]

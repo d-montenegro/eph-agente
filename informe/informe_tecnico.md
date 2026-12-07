@@ -2,13 +2,14 @@
 
 **Generación de SQL con LLM y evaluación por ejecución sobre los microdatos de la Encuesta Permanente de Hogares (INDEC)**
 
-Universidad de Buenos Aires — Facultad de Ingeniería
-Diplomatura en Inteligencia Artificial
+Universidad de Buenos Aires — Facultad de Ingeniería\
+Diplomatura en Inteligencia Artificial\
 Taller de Proyecto Final
 
 **Integrantes:** Jairo David Ordoñez · Damián Montenegro
 
 **Roles:**
+
 - Jairo David Ordoñez: [completar]
 - Damián Montenegro: [completar]
 
@@ -27,6 +28,7 @@ Taller de Proyecto Final
 5. Evaluación de Resultados
 6. Conclusiones
 7. Referencias
+
 Anexos
 
 ---

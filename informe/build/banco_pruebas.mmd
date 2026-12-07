@@ -1,0 +1,16 @@
+flowchart LR
+    subgraph E1["1 · Ingesta"]
+      A1["ZIP oficial INDEC"] --> B1["SHA-256 · extracción · tipado · validación de período"] --> C1[("eph_1t2026.sqlite")]
+    end
+    subgraph E2["2 · Generación"]
+      A2["Pregunta"] --> B2["Prompt: esquema + reglas del dominio + plan<br/>LLM vía API"] --> C2["SQL"]
+    end
+    subgraph E3["3 · Ejecución"]
+      B3["Extracción del SQL · SQLite solo lectura"] --> C3["Resultado"]
+    end
+    subgraph E4["4 · Evaluación"]
+      B4["Normalización · chequeos de estructura (sqlglot) · métricas"] --> C4["Métricas por pregunta y configuración"]
+    end
+    C1 --> B3
+    C2 --> B3
+    C3 --> B4
