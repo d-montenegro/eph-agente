@@ -53,7 +53,6 @@ La Tabla 1 registra las decisiones principales. Las decisiones de modelo se resp
 
 | Decisión | Alternativas | Criterio | Trade-off asumido |
 | --- | --- | --- | --- |
-| SQL sobre la base relacional como mecanismo de recuperación | RAG sobre texto (cuadros o informes indexados) | Las preguntas son agregaciones ponderadas sobre microdatos; un índice de texto solo recupera cifras ya publicadas | El modelo debe escribir SQL correcto; las respuestas dependen del esquema |
 | SQLite local, reconstruida en cada ejecución | PostgreSQL o DuckDB como servicio | 21 MB de datos; cero infraestructura; corre en Colab | Sin concurrencia ni control de acceso; no escala a muchos trimestres sin rediseño |
 | Tablas cargadas tal como las publica el INDEC | Limpieza o recodificación en la carga | EDA sin errores que corregir (Sección 3); la fidelidad permite validar contra el informe | Los códigos crudos llegan al modelo |
 | No imputar faltantes ni Ns/Nr | Imputación por moda o por modelo | Los `NULL` son el universo de la pregunta; los Ns/Nr pesan < 0,5% y el peor caso mueve < 0,4 p.p. (Tabla 4) | El modelo debe tratar los códigos 9 en los denominadores |
