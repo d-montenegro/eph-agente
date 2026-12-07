@@ -74,3 +74,22 @@ latencia.
 
 Todo lo que define el comportamiento —vistas, diccionario, prompts y golden
 set— está versionado en el repositorio.
+
+## Demostración del agente
+
+La aplicación web está disponible en:
+
+<https://eph-agente-demo.onrender.com>
+
+Durante la demostración se puede:
+
+1. escribir una pregunta sobre la EPH;
+2. observar la respuesta calculada sobre los datos del 1T 2026;
+3. revisar el SQL realmente ejecutado;
+4. activar el modo debugging para ver cómo el agente identifica la tabla,
+   consulta la información semántica, ejecuta el SQL y construye la respuesta.
+
+El servicio se despliega desde la rama `codex/eph-web-configurable`. El
+notebook de `main` conserva el EDA, las iteraciones y la evaluación reproducible;
+la aplicación web permite mostrar el resultado final sin ejecutar todo el
+Colab durante la presentación.
