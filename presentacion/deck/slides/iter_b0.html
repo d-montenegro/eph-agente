@@ -1,5 +1,5 @@
 <section id="iter_b0">
-<p class="eyebrow">Baseline · Qwen 3.5 9B, solo el esquema</p>
+<p class="eyebrow">Baseline · Qwen 3.5 9B sin razonamiento, solo el esquema</p>
 <h2>Sabe armar las consultas, pero no conoce cómo define el INDEC cada tasa</h2>
 <div class="row" style="gap:48px;align-items:flex-start">
 <div class="col" style="flex:1;gap:24px">
@@ -20,5 +20,5 @@ WHERE ANO4 = 2026 AND TRIMESTRE = 1</pre>
 <p class="small"><b>Resultado: 51,7%. Esperado: 48,6%.</b> <span class="muted">Divide ocupados por la población de 10 años y más; la tasa de actividad es PEA sobre toda la población.</span></p>
 </div>
 </div>
-<aside>El baseline es Qwen 3.5 9B, un modelo abierto y chico, solo con la descripción de las columnas. Acierta 2 de 12 y aprueba 1. El ejemplo muestra el patrón: la consulta está bien escrita y pondera, pero mide otra cosa. Divide ocupados por la población de 10 años y más, cuando la tasa de actividad es la PEA sobre toda la población. Siete de los diez errores son así. La conclusión es que falta conocimiento del dominio, y eso es lo que agrega la primera iteración. ~45 segundos.</aside>
+<aside>El baseline es Qwen 3.5 9B, un modelo abierto y chico, con el razonamiento desactivado y solo con la descripción de las columnas. Acierta 2 de 12 y aprueba 1. El ejemplo muestra el patrón: la consulta está bien escrita y pondera, pero mide otra cosa. Divide ocupados por la población de 10 años y más, cuando la tasa de actividad es la PEA sobre toda la población. Siete de los diez errores son así. La conclusión es que falta conocimiento del dominio, y eso es lo que agrega la primera iteración. ~45 segundos.</aside>
 </section>

@@ -27,7 +27,7 @@
 <div class="barrow"><div class="bar" style="width:63%;background:#F2A260"></div><span class="barval">75%</span></div>
 </div>
 <div class="rise d3">
-<p class="small" style="font-weight:600">I3 · DeepSeek V4.1 Flash, mismo prompt que I2 <span class="muted" style="font-weight:400">· 11,0 s</span></p>
+<p class="small" style="font-weight:600">I3 · DeepSeek V4.1 Flash con razonamiento, mismo prompt que I2 <span class="muted" style="font-weight:400">· 11,0 s</span></p>
 <div class="barrow"><div class="bar" style="width:84%;background:#B8C4D6"></div><span class="barval">100%</span></div>
 <div class="barrow"><div class="bar" style="width:84%;background:#5FA8E0"></div><span class="barval">100%</span></div>
 <div class="barrow"><div class="bar" style="width:84%;background:#F2A260"></div><span class="barval">100%</span></div>
@@ -37,10 +37,10 @@
 <p class="decision" style="font-size:24px"><b>B0:</b> el modelo arma bien las consultas, pero 7 de sus 10 errores son de universo: no conoce cómo define el INDEC cada tasa.</p>
 <p class="decision" style="font-size:24px"><b>I1:</b> las definiciones del INDEC en el prompt corrigen 8 de esos 10 errores.</p>
 <p class="decision" style="font-size:24px"><b>I2:</b> pedir un plan corrige dos errores de interpretación, pero rompe dos preguntas que I1 resolvía. Cambia unos errores por otros.</p>
-<p class="decision" style="font-size:24px"><b>I3:</b> con el mismo prompt, un modelo más capaz aprueba las 12. El límite era el modelo, no el prompt.</p>
+<p class="decision" style="font-size:24px"><b>I3:</b> con el mismo prompt, un modelo más capaz y con razonamiento aprueba las 12; el límite no era el prompt.</p>
 <div class="card" style="padding:24px"><p class="small"><b>Reserva (10 preguntas nuevas), casos aprobados:</b> B0 30%, I1 60%, I2 60%, I3 100%.</p></div>
 </div>
 </div>
 <p class="source">Golden set de 12 preguntas, temperatura 0, proveedor fijo. Latencia promedio por pregunta: generación del SQL y ejecución.</p>
-<aside>Este es el centro del trabajo. Partimos de un baseline mínimo: Qwen 3.5 9B, un modelo abierto y chico, solo con la descripción de las columnas. Acierta 2 de 12 y aprueba 1. Sabe armar las consultas, pero 7 de sus 10 errores son de universo. Primera iteración: agregamos al prompt las reglas del dominio que salieron del EDA; sube a 9 aprobados, sin aumentar la latencia. Segunda iteración: le pedimos planificar universo, numerador y denominador antes del SQL; corrige dos preguntas de interpretación, pero rompe otras dos: cambia unos errores por otros. Eso nos dio la hipótesis de que el límite era el modelo. Tercera iteración: mismo prompt, DeepSeek V4.1 Flash: 12 de 12, a una latencia parecida. Y en 10 preguntas de reserva, que nunca usamos para ajustar los prompts, las iteraciones de prompt bajan a 60% y el modelo grande mantiene 100%: generaliza. ~1 minuto y medio.</aside>
+<aside>Este es el centro del trabajo. Partimos de un baseline mínimo: Qwen 3.5 9B, un modelo abierto y chico, solo con la descripción de las columnas. Acierta 2 de 12 y aprueba 1. Sabe armar las consultas, pero 7 de sus 10 errores son de universo. Primera iteración: agregamos al prompt las reglas del dominio que salieron del EDA; sube a 9 aprobados, sin aumentar la latencia. Segunda iteración: le pedimos planificar universo, numerador y denominador antes del SQL; corrige dos preguntas de interpretación, pero rompe otras dos: cambia unos errores por otros. Eso nos dio la hipótesis de que el límite no era el prompt sino el modelo. Tercera iteración: mismo prompt, DeepSeek V4.1 Flash con razonamiento: 12 de 12, a una latencia parecida. Y en 10 preguntas de reserva, que nunca usamos para ajustar los prompts, las iteraciones de prompt bajan a 60% y el modelo grande mantiene 100%: generaliza. ~1 minuto y medio.</aside>
 </section>

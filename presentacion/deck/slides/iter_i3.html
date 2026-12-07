@@ -1,11 +1,11 @@
 <section id="iter_i3" class="dark">
-<p class="eyebrow">Iteración 3 · DeepSeek V4.1 Flash, mismo prompt que la iteración 2</p>
-<h2>Con el mismo prompt, un modelo más capaz aprueba las 12</h2>
+<p class="eyebrow">Iteración 3 · DeepSeek V4.1 Flash con razonamiento, mismo prompt que la iteración 2</p>
+<h2>Con el mismo prompt, un modelo más capaz y con razonamiento aprueba las 12</h2>
 <div class="row" style="gap:48px;align-items:flex-start">
 <div class="col" style="flex:1;gap:24px">
 <div class="row rise" style="gap:40px"><div><p class="metric">12/12</p><p class="small muted">respuestas correctas</p></div><div><p class="metric">12/12</p><p class="small muted">casos aprobados</p></div><div><p class="metric">11,0 s</p><p class="small muted">por pregunta</p></div></div>
 <div class="rise d1"><h3>Análisis</h3><ul class="it"><li>Resuelve las de interpretación (2 y 4) sin romper las de construcción (10 y 12).</li><li>En la 5 usa como universo a los ocupados informales.</li><li>Razona antes de responder: unos 1.440 tokens de salida por pregunta, 1.240 de razonamiento.</li><li>En las 10 preguntas de reserva aprueba 10; las iteraciones de prompt, 6.</li></ul></div>
-<p class="decision rise d2"><b>Conclusión:</b> la hipótesis se confirma: el límite estaba en el modelo, no en el prompt. Y el resultado generaliza a preguntas nuevas.</p>
+<p class="decision rise d2"><b>Conclusión:</b> la hipótesis se confirma: el límite no estaba en el prompt. Con las mismas instrucciones, un modelo más capaz y que razona ejecuta bien los planes. Y el resultado generaliza a preguntas nuevas.</p>
 </div>
 <div class="col rise d3" style="flex:1.1;gap:16px">
 <div class="card" style="background:#0E1830;border-color:#33507F;color:#F7F6F2;flex:none;padding:28px">
@@ -23,5 +23,5 @@ WHERE AGLOMERADO = (
 <p class="small"><b>Resultado: 13.229 mil. Esperado: 13.229 mil.</b> <span class="muted">Mismo plan que el modelo chico, ejecutado sin inventar columnas.</span></p>
 </div>
 </div>
-<aside>Tercera iteración: cambiamos solo el modelo, con el mismo prompt de la iteración 2. DeepSeek V4.1 Flash aprueba las 12, con una latencia parecida, porque razona antes de responder. El ejemplo es la misma pregunta que fallaba: elige el aglomerado más poblado en una subconsulta y suma su población. Y en la reserva, que nunca usamos para ajustar prompts, aprueba las 10, contra 6 de las iteraciones de prompt. El límite era el modelo. ~45 segundos.</aside>
+<aside>Tercera iteración: cambiamos el modelo, que además razona antes de responder, y mantenemos el prompt de la iteración 2. DeepSeek V4.1 Flash aprueba las 12, con una latencia parecida, porque razona antes de responder. El ejemplo es la misma pregunta que fallaba: elige el aglomerado más poblado en una subconsulta y suma su población. Y en la reserva, que nunca usamos para ajustar prompts, aprueba las 10, contra 6 de las iteraciones de prompt. El límite no era el prompt. Como cambiaron a la vez el modelo y el razonamiento, no separamos cuánto aporta cada uno. ~45 segundos.</aside>
 </section>
