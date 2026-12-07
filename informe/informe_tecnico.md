@@ -171,20 +171,18 @@ flowchart TB
     A --> R["Respuesta + SQL + supuestos"]
 ```
 
-### 4.2. Etapas del pipeline
+### 4.2. Etapas
 
-**Tabla 5.** Etapas con entrada, proceso, salida y almacenamiento.
+**Tabla 5.** Etapas del sistema.
 
-| Etapa | Entrada | Proceso | Salida | Almacenamiento |
-| --- | --- | --- | --- | --- |
-| Ingesta | ZIP del INDEC para `ANIO`, `TRIMESTRE` | Verificación SHA-256; lectura de los dos archivos; números a tipo numérico sin alterar valores; códigos de clasificación como texto; índice por hogar; validación de que todas las filas sean del período | Tablas `individual` y `hogar` | `eph_1t2026.sqlite` (21 MB, no versionado); ZIP en `datos_indec/` |
-| Pre-generación (contexto) | Pregunta | Armado del prompt: descripción de las 10 columnas con códigos y universos; en I1–I3, 20 reglas del dominio y 4 ejemplos; en I2–I3, instrucción de planificar | Prompt | En memoria; definiciones en el notebook (`REGLAS_DOMINIO`, `EJEMPLOS_DOMINIO`, `PLAN`) |
-| Generación | Prompt | Una llamada al LLM, temperatura 0; Qwen 3.5 9B (`reasoning_effort="none"`) o DeepSeek V4.1 Flash (`max_tokens = 8192`) | Texto con SQL (y plan como comentarios) | Respuestas y uso de tokens por llamada |
-| Recuperación (ejecución) | Texto generado | Extracción del SQL (bloque ` ```sql ` o desde el primer `SELECT`/`WITH`); ejecución en SQLite en modo de solo lectura | DataFrame | En memoria |
-| Post-procesamiento y evaluación | Resultado, SQL, caso del golden set | Normalización a la unidad esperada; chequeos de tabla, columnas, ponderador y universo; latencia y tokens | Tabla de métricas por pregunta | Salidas del notebook |
-| Agente | Pregunta e historial | Ciclo de *tool calling* hasta 8 pasos; la herramienta devuelve filas o el error de SQLite | Respuesta, consulta y supuestos | Sesión del notebook |
-
-En términos del track A, la pre-recuperación es el armado del contexto (esquema y definiciones), la recuperación es la ejecución determinística del SQL —no hay índice ni embeddings: el dato se obtiene exacto de la base— y la post-recuperación es la redacción de la respuesta con sus supuestos y, en la evaluación, la verificación del universo.
+| Etapa | Qué hace | Resultado | Dónde queda |
+| --- | --- | --- | --- |
+| Ingesta | Descarga el ZIP del INDEC para el año y trimestre configurados, verifica su SHA-256, carga los dos archivos con los números tipados sin alterar valores y valida que todas las filas sean del período | Tablas `individual` y `hogar` | `eph_1t2026.sqlite` (21 MB, se regenera en cada ejecución); ZIP en `datos_indec/` |
+| Prompt | Arma el contexto: descripción de las 10 columnas con códigos y universos; desde I1, las 20 reglas del dominio y 4 ejemplos; desde I2, la instrucción de planificar | Prompt de la configuración | Notebook (`REGLAS_DOMINIO`, `EJEMPLOS_DOMINIO`, `PLAN`) |
+| Generación del SQL | Una llamada al modelo con temperatura 0 | Texto con el SQL (y el plan como comentarios, desde I2) | En memoria |
+| Ejecución | Extrae el SQL del texto y lo ejecuta en SQLite en modo de solo lectura | Resultado de la consulta | En memoria |
+| Evaluación | Normaliza el resultado, lo compara con la respuesta del INDEC y verifica tabla, columnas, ponderador y universo; registra latencia y tokens | Métricas por pregunta y por configuración | Salidas del notebook |
+| Agente | Recibe la pregunta y el historial, llama a `ejecutar_sql` las veces que necesite (hasta 8 pasos) y redacta la respuesta | Respuesta, consulta y supuestos | Sesión del notebook (chat Gradio) |
 
 ### 4.3. Stack tecnológico
 
