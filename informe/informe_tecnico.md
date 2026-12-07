@@ -136,53 +136,35 @@ El análisis se concentró en las 10 columnas que alcanzan para las preguntas ev
 
 ### 4.1. Visión general
 
-La Figura 3 muestra el pipeline de evaluación y la Figura 4 el prototipo de agente. Ambos comparten la ingesta y la base.
+El sistema propuesto es un agente: un modelo de lenguaje con una herramienta para ejecutar consultas SQL de solo lectura sobre los microdatos (Figura 3). La generación de SQL de una sola llamada que se usó para comparar modelos y prompts es el banco de pruebas de la evaluación y se describe en la Sección 5.1.
 
-**Figura 3.** Pipeline de ingesta, generación, ejecución y evaluación.
-
-```mermaid
-flowchart LR
-    subgraph E1["1 · Ingesta"]
-      A1["ZIP oficial INDEC"] --> B1["SHA-256 · extracción · tipado · validación de período"] --> C1[("eph_1t2026.sqlite")]
-    end
-    subgraph E2["2 · Generación"]
-      A2["Pregunta"] --> B2["Prompt: esquema + reglas del dominio + plan<br/>LLM vía API"] --> C2["SQL"]
-    end
-    subgraph E3["3 · Ejecución"]
-      B3["Extracción del SQL · SQLite solo lectura"] --> C3["Resultado"]
-    end
-    subgraph E4["4 · Evaluación"]
-      B4["Normalización · chequeos de estructura (sqlglot) · métricas"] --> C4["Métricas por pregunta y configuración"]
-    end
-    C1 --> B3
-    C2 --> B3
-    C3 --> B4
-```
-
-**Figura 4.** Prototipo de agente.
+**Figura 3.** Arquitectura del agente.
 
 ```mermaid
 flowchart TB
-    U["Pregunta (chat Gradio)"] --> A["DeepSeek V4.1 Flash<br/>prompt del sistema: rol, alcance, formato,<br/>esquema, códigos, aglomerados, reglas del dominio"]
-    A -- "tool call" --> T["ejecutar_sql: solo SELECT/WITH,<br/>una sentencia, máx. 50 filas"]
-    T --> DB[("SQLite · solo lectura")]
+    Z["ZIP oficial del INDEC"] --> I["Ingesta: SHA-256, carga, validación de período"]
+    I --> DB[("eph_1t2026.sqlite<br/>solo lectura")]
+    U["Pregunta + historial (chat Gradio)"] --> A["DeepSeek V4.1 Flash<br/>prompt del sistema: rol, alcance, formato,<br/>esquema, códigos, aglomerados, reglas del dominio"]
+    A -- "llamada a la herramienta" --> T["ejecutar_sql: solo SELECT/WITH,<br/>una sentencia, hasta 50 filas"]
+    T --> DB
     DB --> T
-    T -- "filas o error" --> A
-    A --> R["Respuesta + SQL + supuestos"]
+    T -- "filas o mensaje de error" --> A
+    A --> R["Respuesta + consulta + supuestos"]
 ```
 
 ### 4.2. Etapas
 
-**Tabla 5.** Etapas del sistema.
+**Tabla 5.** Etapas del agente.
 
 | Etapa | Qué hace | Resultado | Dónde queda |
 | --- | --- | --- | --- |
 | Ingesta | Descarga el ZIP del INDEC para el año y trimestre configurados, verifica su SHA-256, carga los dos archivos con los números tipados sin alterar valores y valida que todas las filas sean del período | Tablas `individual` y `hogar` | `eph_1t2026.sqlite` (21 MB, se regenera en cada ejecución); ZIP en `datos_indec/` |
-| Prompt | Arma el contexto: descripción de las 10 columnas con códigos y universos; desde I1, las 20 reglas del dominio y 4 ejemplos; desde I2, la instrucción de planificar | Prompt de la configuración | Notebook (`REGLAS_DOMINIO`, `EJEMPLOS_DOMINIO`, `PLAN`) |
-| Generación del SQL | Una llamada al modelo con temperatura 0 | Texto con el SQL (y el plan como comentarios, desde I2) | En memoria |
-| Ejecución | Extrae el SQL del texto y lo ejecuta en SQLite en modo de solo lectura | Resultado de la consulta | En memoria |
-| Evaluación | Normaliza el resultado, lo compara con la respuesta del INDEC y verifica tabla, columnas, ponderador y universo; registra latencia y tokens | Métricas por pregunta y por configuración | Salidas del notebook |
-| Agente | Recibe la pregunta y el historial, llama a `ejecutar_sql` las veces que necesite (hasta 8 pasos) y redacta la respuesta | Respuesta, consulta y supuestos | Sesión del notebook (chat Gradio) |
+| Prompt del sistema | Define el rol, el alcance (1T 2026, 31 aglomerados), la forma de trabajar (no inventar datos; decir cuando una pregunta no se puede responder con la base), el formato de la respuesta y las instrucciones para escribir SQL: esquema de las 10 columnas con códigos y universos, los 32 códigos de aglomerado con su nombre y las reglas del dominio de I1 | Instrucciones que se envían al comienzo de cada pregunta | Notebook (`PROMPT_AGENTE`, `INSTRUCCIONES_SQL`) |
+| Razonamiento y decisión | DeepSeek V4.1 Flash, temperatura 0, con razonamiento, recibe el prompt del sistema, el historial y la pregunta, y decide si ejecutar una consulta o responder | Llamada a la herramienta o respuesta final | — |
+| Ejecución de consultas | `ejecutar_sql` acepta solo una sentencia que empiece con `SELECT` o `WITH`, la ejecuta sobre una conexión en modo de solo lectura y devuelve columnas y hasta 50 filas, o el mensaje de error de SQLite para que el modelo corrija | Resultado en JSON | — |
+| Ciclo | Repite decisión y ejecución hasta que el modelo responde o se alcanzan 8 pasos | Respuesta final | — |
+| Respuesta | Tres partes: respuesta en una o dos oraciones, la consulta usada y los supuestos (universo, tratamiento de Ns/Nr, ponderación) | Texto para el usuario, con pasos, tokens y tiempo | Sesión del notebook |
+| Interfaz | Chat de Gradio dentro del notebook y con un link público temporal; el historial permite preguntas de seguimiento | — | No se persiste |
 
 ### 4.3. Stack tecnológico
 
@@ -196,7 +178,7 @@ Versiones del entorno de la última ejecución completa del notebook (Tabla 6). 
 | Base de datos | SQLite | 3.53.1 | Almacenamiento y ejecución de consultas |
 | Datos | pandas / NumPy | 3.0.5 / 2.5.3 | Carga y resultados |
 | Gráficos | matplotlib / seaborn | 3.11.2 / 0.13.2 | EDA |
-| Análisis de SQL | sqlglot | 30.35.0 | Extracción del universo de las consultas generadas |
+| Análisis de SQL | sqlglot | 30.35.0 | Evaluación: extracción del universo de las consultas generadas |
 | Cliente de LLM | openai | 3.60.0 | API compatible con OpenAI para Hugging Face y DeepSeek |
 | Interfaz | Gradio | 6.33.0 | Chat del prototipo |
 | LLM baseline e I1–I2 | `Qwen/Qwen3.5-9B` vía Hugging Face Inference Providers, proveedor DeepInfra | — | Generación de SQL sin razonamiento |
@@ -216,6 +198,29 @@ Versiones del entorno de la última ejecución completa del notebook (Tabla 6). 
 **Reserva.** 10 preguntas adicionales (Anexo A), escritas después de fijar los prompts, con la misma fuente y las mismas columnas pero con combinaciones nuevas de conceptos y patrones. No se usaron para ninguna decisión. No hay otro split: no hay entrenamiento.
 
 **Baseline.** No existe una práctica previa automatizada; la alternativa actual es escribir el SQL a mano. El baseline es una solución naíf propia: el modelo recibe la descripción de las 10 columnas (nombre, significado, códigos y universo) y la pregunta, sin ejemplos ni definiciones de tasas, y responde en una sola llamada. La elección del modelo se detalla en el Anexo B (Tabla 10).
+
+**Banco de pruebas.** Para comparar modelos y prompts, cada pregunta pasa por una sola generación de SQL, sin herramientas ni reintentos (Figura 4): se arma el prompt de la configuración (la descripción de las 10 columnas; desde I1, las 20 reglas del dominio y 4 ejemplos; desde I2, la instrucción de planificar), se llama al modelo con temperatura 0, se extrae el SQL del texto (bloque de código o desde el primer `SELECT`/`WITH`), se ejecuta en modo de solo lectura y se calculan las métricas. Así se mide la capacidad del modelo de traducir una pregunta en un intento, sin el efecto de un ciclo de corrección.
+
+**Figura 4.** Banco de pruebas de la evaluación.
+
+```mermaid
+flowchart LR
+    subgraph E1["1 · Ingesta"]
+      A1["ZIP oficial INDEC"] --> B1["SHA-256 · extracción · tipado · validación de período"] --> C1[("eph_1t2026.sqlite")]
+    end
+    subgraph E2["2 · Generación"]
+      A2["Pregunta"] --> B2["Prompt: esquema + reglas del dominio + plan<br/>LLM vía API"] --> C2["SQL"]
+    end
+    subgraph E3["3 · Ejecución"]
+      B3["Extracción del SQL · SQLite solo lectura"] --> C3["Resultado"]
+    end
+    subgraph E4["4 · Evaluación"]
+      B4["Normalización · chequeos de estructura (sqlglot) · métricas"] --> C4["Métricas por pregunta y configuración"]
+    end
+    C1 --> B3
+    C2 --> B3
+    C3 --> B4
+```
 
 **Métricas.** La métrica estándar en text-to-SQL es la exactitud por ejecución (*execution accuracy*): la consulta generada es correcta si su resultado coincide con el de la referencia [3, 5]; es preferible a la coincidencia exacta del texto, que penaliza consultas equivalentes [6]. Una coincidencia de resultado puede ser casual [6], y en este dominio lo es con frecuencia: una tasa con el universo equivocado puede coincidir en un caso particular. Por eso se agregan chequeos de estructura y se define como métrica principal el caso aprobado (Tabla 7a).
 
