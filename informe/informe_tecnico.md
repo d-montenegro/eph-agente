@@ -53,7 +53,7 @@ La Tabla 1 registra las decisiones principales. Las decisiones de modelo se resp
 
 | Decisión | Alternativas | Criterio | Trade-off asumido |
 | --- | --- | --- | --- |
-| SQLite local, reconstruida en cada ejecución | PostgreSQL o DuckDB como servicio | 21 MB de datos; cero infraestructura; corre en Colab | Sin concurrencia ni control de acceso; no escala a muchos trimestres sin rediseño |
+| SQLite local, reconstruida en cada ejecución | PostgreSQL o DuckDB como servicio | 21 MB de datos; cero infraestructura; corre en Colab | El modelo debe generar SQL del dialecto de SQLite; la división entre enteros es entera (`PONDERA` es entero), lo que obliga a una regla en el prompt (multiplicar por 1.0) |
 | Tablas cargadas tal como las publica el INDEC | Limpieza o recodificación en la carga | EDA sin errores que corregir (Sección 3); la fidelidad permite validar contra el informe | Los códigos crudos llegan al modelo |
 | No imputar faltantes ni Ns/Nr | Imputación por moda o por modelo | Los `NULL` son el universo de la pregunta; los Ns/Nr pesan < 0,5% y el peor caso mueve < 0,4 p.p. (Tabla 4) | El modelo debe tratar los códigos 9 en los denominadores |
 | Alcance de 10 columnas de `individual` y un trimestre | Todo el dataset | Las preguntas evaluadas se responden con esas columnas | No se evalúan ingresos, hogares ni series |
