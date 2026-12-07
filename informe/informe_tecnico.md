@@ -54,7 +54,7 @@ La Tabla 1 registra las decisiones principales. Las decisiones de modelo se resp
 | Decisión | Alternativas | Criterio | Trade-off asumido |
 | --- | --- | --- | --- |
 | SQLite local, reconstruida en cada ejecución | PostgreSQL o DuckDB como servicio | 21 MB de datos; cero infraestructura; corre en Colab | El modelo debe generar SQL del dialecto de SQLite; la división entre enteros es entera (`PONDERA` es entero), lo que obliga a una regla en el prompt (multiplicar por 1.0) |
-| Tablas cargadas tal como las publica el INDEC | Limpieza o recodificación en la carga | EDA sin errores que corregir (Sección 3); la fidelidad permite validar contra el informe | Los códigos crudos llegan al modelo |
+| Tablas cargadas tal como las publica el INDEC; la recodificación (etiquetas, 0 → `NULL`) se deja para una capa semántica de vistas | Recodificar en la carga | El EDA no encontró errores que corregir (Sección 3); las tablas crudas permiten validar contra el informe del INDEC | Como la capa semántica no se implementó, el modelo trabaja con los códigos crudos y su significado tiene que ir en el prompt |
 | No imputar faltantes ni Ns/Nr | Imputación por moda o por modelo | Los `NULL` son el universo de la pregunta; los Ns/Nr pesan < 0,5% y el peor caso mueve < 0,4 p.p. (Tabla 4) | El modelo debe tratar los códigos 9 en los denominadores |
 | Alcance de 10 columnas de `individual` y un trimestre | Todo el dataset | Las preguntas evaluadas se responden con esas columnas | No se evalúan ingresos, hogares ni series |
 | Golden set con respuestas del informe del INDEC y SQL variado | Preguntas propias con respuestas calculadas por el equipo | Referencia externa e independiente; cubre distintas formas de SQL | Solo preguntas con respuesta publicada; 12 casos |
