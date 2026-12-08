@@ -35,7 +35,7 @@ Anexos
 
 ## 1. Resumen Ejecutivo
 
-Los microdatos de la Encuesta Permanente de Hogares (EPH) son públicos, pero consultarlos exige conocer 234 columnas codificadas, sumar un ponderador por persona y calcular cada tasa sobre el universo que define el INDEC; un error de universo produce un número plausible e incorrecto. Implementamos un sistema que traduce preguntas en lenguaje natural a SQL sobre los microdatos del 1er trimestre de 2026 cargados en SQLite, y lo evaluamos por ejecución contra 12 preguntas cuya respuesta publica el INDEC, exigiendo además que la consulta use la tabla, el ponderador y el universo correctos. El baseline (Qwen 3.5 9B, solo con el esquema) aprobó 1 de 12 casos; 7 de sus 10 errores fueron de universo, no de SQL. Incorporar al prompt las definiciones oficiales llevó los aprobados a 9 de 12; pedir un plan antes del SQL corrigió dos errores de interpretación pero rompió dos consultas, y los aprobados quedaron en 9. Con el mismo prompt, DeepSeek V4.1 Flash con razonamiento aprobó 12 de 12, y 10 de 10 en un conjunto de reserva no usado para ajustar prompts (las iteraciones de prompt: 6 de 10), con 11 s de latencia media y unos pocos centavos de dólar por evaluación completa. El trabajo muestra que el conocimiento del dominio en el prompt es necesario pero, con un modelo de 9B sin razonamiento, insuficiente: los cambios de prompt redistribuyen errores y el salto final lo dio el cambio a un modelo más capaz y con razonamiento. La principal limitación es que la evaluación mide una sola generación de SQL por pregunta sobre 22 preguntas de un único informe; el prototipo de agente con herramienta de SQL no fue evaluado como agente. Los próximos pasos son esa evaluación, un golden set más amplio y una capa semántica de métricas curadas.
+Los microdatos de la Encuesta Permanente de Hogares (EPH) son públicos, pero consultarlos exige conocer 234 columnas codificadas, sumar un ponderador por persona y calcular cada tasa sobre el universo que define el INDEC; un error de universo produce un número plausible e incorrecto. Implementamos un sistema que traduce preguntas en lenguaje natural a SQL sobre los microdatos del 1er trimestre de 2026 cargados en SQLite, y lo evaluamos por ejecución contra 12 preguntas cuya respuesta publica el INDEC, exigiendo además que la consulta use la tabla, el ponderador y el universo correctos. El baseline (Qwen 3.5 9B, solo con el esquema) aprobó 1 de 12 casos; 7 de sus 10 errores fueron de universo, no de SQL. Incorporar al prompt las definiciones oficiales llevó los aprobados a 9 de 12; pedir un plan antes del SQL corrigió dos errores de interpretación pero rompió dos consultas, y los aprobados quedaron en 9. Con el mismo prompt y también sin razonamiento, DeepSeek V4.1 Flash aprobó 11 de 12 con 1,2 s de latencia media; activar su razonamiento corrigió el error restante, de interpretación, y llevó los aprobados a 12 de 12 con 6,9 s. En un conjunto de reserva no usado para ajustar prompts, las dos configuraciones de Flash aprobaron 10 de 10 y las iteraciones de prompt, 6 de 10; evaluar todas las preguntas cuesta unos pocos centavos de dólar. El trabajo muestra que el conocimiento del dominio en el prompt es necesario pero, con un modelo de 9B, insuficiente: los cambios de prompt redistribuyen errores, el cambio a un modelo más capaz explica la mayor parte del salto final y el razonamiento aporta la última pregunta. La principal limitación es que la evaluación mide una sola generación de SQL por pregunta sobre 22 preguntas de un único informe; el prototipo de agente con herramienta de SQL no fue evaluado como agente. Los próximos pasos son esa evaluación, un golden set más amplio y una capa semántica de métricas curadas.
 
 ---
 
@@ -65,7 +65,8 @@ La Tabla 1 registra las decisiones principales. Las decisiones de modelo se resp
 | Baseline Qwen 3.5 9B sin razonamiento | Llama 3.2 3B, Llama 3.1 8B, Qwen 3 14B, Qwen 3.5 9B con razonamiento | Escribe SQL correcto y falla por dominio; varios proveedores; segundos por pregunta (Tabla 10) | Sin razonamiento, no planifica antes de responder |
 | I1: reglas genéricas del dominio con ejemplos ajenos al golden set | Ejemplos tomados del golden set | Los ejemplos del golden set inflaban la exactitud | Exactitud medida más baja pero no sesgada |
 | I2: planificación del cálculo como comentarios SQL | Reglas de SQL genérico; autocorrección por ejecución; capa semántica | Los errores restantes eran de interpretación; las otras dos alternativas cambiaban el alcance | Más tokens de salida y latencia (12,7 s) |
-| I3: cambiar el modelo, con el prompt de I2 y razonamiento activado | Seguir iterando el prompt | I1 e I2 redistribuían errores (Sección 5.2); el razonamiento se activa solo si su costo operativo es comparable al de la configuración anterior: 11,0 s por pregunta frente a 12,7 s de I2 (en Qwen implicaba unos 5 min por pregunta, Tabla 10) | Modelo abierto pero de 552B parámetros: en la práctica, uso por API, con costo por token y dependencia del proveedor; ≈1.240 tokens de razonamiento por pregunta |
+| I3: cambiar solo el modelo (DeepSeek V4.1 Flash), con el prompt de I2 y sin razonamiento | Seguir iterando el prompt | I1 e I2 redistribuían errores (Sección 5.2); con el resto igual, la diferencia se atribuye al modelo | Modelo abierto pero de 552B parámetros: en la práctica, uso por API, con costo por token y dependencia del proveedor |
+| I4: activar el razonamiento, con el mismo modelo y el mismo prompt | Quedarse con I3 | El error restante de I3 era de interpretación; el razonamiento se activa solo si su costo operativo es comparable al de las configuraciones anteriores: 6,9 s por pregunta frente a 12,7 s de I2 (en Qwen implicaba unos 5 min por pregunta, Tabla 10); es la configuración del agente | Casi nueve veces más tokens de salida (≈1.260 de razonamiento por pregunta) y de 1,2 a 6,9 s; su aporte se mide en una sola pregunta |
 | Reserva escrita después de fijar los prompts y no usada para decisiones | Ajustar con todas las preguntas | Medir generalización sin sesgo de ajuste | 10 casos: cada uno vale 10 p.p. |
 | Agente con una herramienta (`ejecutar_sql`) e instrucciones en el prompt del sistema | Skill cargado bajo demanda; herramienta de descripción de columnas | Con un único tema, el skill se cargaba siempre y agregaba un paso (Tabla 12) | 4.500–7.000 tokens de entrada por pregunta |
 | Interfaz Gradio con link temporal | Aplicación web desplegada | Prueba de concepto | No es un despliegue; quien tiene el link usa la clave de API |
@@ -184,7 +185,7 @@ Versiones del entorno de la última ejecución completa del notebook (Tabla 6). 
 | Cliente de LLM | openai | 3.60.0 | API compatible con OpenAI para Hugging Face y DeepSeek |
 | Interfaz | Gradio | 6.33.0 | Chat del prototipo |
 | LLM baseline e I1–I2 | `Qwen/Qwen3.5-9B` vía Hugging Face Inference Providers, proveedor DeepInfra | — | Generación de SQL sin razonamiento |
-| LLM I3 y agente | DeepSeek V4.1 Flash (`deepseek-flash`), API oficial | — | Generación con razonamiento; *tool calling* |
+| LLM I3, I4 y agente | DeepSeek V4.1 Flash (`deepseek-flash`), API oficial | — | Generación sin razonamiento (I3) y con razonamiento (I4 y agente); *tool calling* |
 | Ejecución | ipykernel / nbclient | 7.4.0 / 0.11.0 | Ejecución del notebook |
 
 **Artefactos.** El repositorio contiene el notebook con todas sus salidas (`notebooks/eph_1t2026_sqlite.ipynb`), el ZIP de microdatos y el informe del INDEC (`datos_indec/`), la presentación (`presentacion/`) y este informe (`informe/`). La base SQLite se genera en cada ejecución. Las preguntas, respuestas esperadas, consultas de referencia y universos aceptados del golden set y de la reserva están definidos en el notebook (`PREGUNTAS`, `ESPERADO`, `CASOS_EVALUACION`, `UNIVERSOS`, `RESERVA`). Las claves de API se leen de los *Secrets* de Colab, de variables de entorno o de un `.env` no versionado.
@@ -201,7 +202,7 @@ Versiones del entorno de la última ejecución completa del notebook (Tabla 6). 
 
 **Baseline.** No existe una práctica previa automatizada; la alternativa actual es escribir el SQL a mano. El baseline es una solución naíf propia: el modelo recibe la descripción de las 10 columnas (nombre, significado, códigos y universo) y la pregunta, sin ejemplos ni definiciones de tasas, y responde en una sola llamada. La elección del modelo se detalla en el Anexo B (Tabla 10).
 
-**Banco de pruebas.** Para comparar modelos y prompts, cada pregunta pasa por una sola generación de SQL, sin herramientas ni reintentos (Figura 4): se arma el prompt de la configuración (la descripción de las 10 columnas; desde I1, las 20 reglas del dominio y 4 ejemplos; desde I2, la instrucción de planificar), se llama al modelo con temperatura 0, se extrae el SQL del texto (bloque de código o desde el primer `SELECT`/`WITH`), se ejecuta en modo de solo lectura y se calculan las métricas. Así se mide la capacidad del modelo de traducir una pregunta en un intento, sin el efecto de un ciclo de corrección.
+**Banco de pruebas.** Para comparar modelos y prompts, cada pregunta pasa por una sola generación de SQL, sin herramientas ni reintentos (Figura 4): se arma el prompt de la configuración (la descripción de las 10 columnas; desde I1, las 20 reglas del dominio y 4 ejemplos; desde I2, la instrucción de planificar; I3 e I4 usan el prompt de I2), se llama al modelo con temperatura 0, se extrae el SQL del texto (bloque de código o desde el primer `SELECT`/`WITH`), se ejecuta en modo de solo lectura y se calculan las métricas. Así se mide la capacidad del modelo de traducir una pregunta en un intento, sin el efecto de un ciclo de corrección.
 
 **Figura 4.** Banco de pruebas de la evaluación.
 
@@ -242,7 +243,7 @@ flowchart LR
 
 ### 5.2. Resultados comparativos
 
-La Tabla 7 compara las configuraciones con las mismas métricas; la Figura 5 muestra la progresión. Cada variante cambia una sola cosa respecto de la anterior, salvo I3, que cambia el modelo y activa el razonamiento; el efecto de cada uno no se separó (Sección 6).
+La Tabla 7 compara las configuraciones con las mismas métricas; la Figura 5 muestra la progresión. Cada variante cambia una sola cosa respecto de la anterior: I1 e I2 cambian el prompt, I3 el modelo e I4 activa el razonamiento.
 
 **Tabla 7.** Resultados en el golden set (12 preguntas).
 
@@ -251,7 +252,8 @@ La Tabla 7 compara las configuraciones con las mismas métricas; la Figura 5 mue
 | Baseline B0: Qwen 3.5 9B, solo esquema | 16,7% (2) | 8,3% (1) | **8,3% (1)** | 6,15 s | 452 / 101 |
 | Variante I1: + reglas del dominio | 75,0% (9) | 91,7% (11) | **75,0% (9)** | 4,91 s | 1.311 / 84 |
 | Variante I2: + planificación | 83,3% (10) | 75,0% (9) | **75,0% (9)** | 12,73 s | 1.513 / 220 |
-| Sistema final I3: DeepSeek V4.1 Flash con razonamiento, prompt de I2 | 100% (12) | 100% (12) | **100% (12)** | 11,01 s | 1.533 / 1.436 (1.242 de razonamiento) |
+| Variante I3: DeepSeek V4.1 Flash sin razonamiento, prompt de I2 | 91,7% (11) | 100% (12) | **91,7% (11)** | 1,19 s | 1.507 / 169 |
+| Sistema final I4: + razonamiento | 100% (12) | 100% (12) | **100% (12)** | 6,91 s | 1.533 / 1.469 (1.258 de razonamiento) |
 
 **Figura 5.** Porcentaje de preguntas por métrica y configuración (eje x: configuración; eje y: porcentaje de preguntas). Las barras marrones corresponden a la reserva (Tabla 9).
 
@@ -264,14 +266,16 @@ La Tabla 7 compara las configuraciones con las mismas métricas; la Figura 5 mue
 | B0 | ✗ | ✗ | (✓) | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | I1 | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | I2 | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | (✓) | ✓ | ✗ |
-| I3 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| I3 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ |
+| I4 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 **Interpretación.**
 
 - **B0.** El modelo escribe subconsultas, `HAVING`, mínimos sobre grupos y `OFFSET`; un solo error es de escritura (pregunta 12). Los demás son de dominio: 7 de universo y 2 de medida mal interpretada (aporte a una tasa; división invertida). El error dominante coincide con el hallazgo del EDA sobre universos.
 - **I1.** Las definiciones corrigen 8 de los 10 errores sin aumentar la latencia, aunque el prompt casi se triplica. Quedan tres errores (2, 4 y 5), cuyas definiciones ya estaban en el prompt; la 5 es una regresión respecto de B0.
-- **I2.** El plan corrige las preguntas 2 y 4, pero introduce errores de construcción en la 10 y la 12, que I1 resolvía, y los aprobados no cambian. En esos errores el plan es correcto y el SQL no lo sigue. Hipótesis: con un modelo de 9B sin razonamiento, el límite ya no es el prompt sino la capacidad de aplicar todas las instrucciones a la vez.
-- **I3.** Con el mismo prompt, el cambio de modelo aprueba las 12, con latencia comparable a I2 y un costo de unos pocos centavos de dólar por evaluación completa. La hipótesis se confirma en el sentido de que el límite no estaba en el prompt: con las mismas instrucciones, el modelo ejecuta los planes sin los errores de construcción. Como I3 también activa el razonamiento, la mejora corresponde a ambos cambios juntos.
+- **I2.** El plan corrige las preguntas 2 y 4, pero introduce errores de construcción en la 10 y la 12, que I1 resolvía, y los aprobados no cambian. En esos errores el plan es correcto y el SQL no lo sigue. Hipótesis: con un modelo de este tamaño, el límite ya no es el prompt sino la capacidad de aplicar todas las instrucciones a la vez.
+- **I3.** Con el mismo prompt y el razonamiento desactivado, el cambio de modelo aprueba 11 de 12, en 1,2 s por pregunta: resuelve las de interpretación (2 y 4) sin romper las de construcción (10 y 12) y usa el universo correcto en la 5. Como solo cambia el modelo, la mejora se le atribuye a él, y la hipótesis se confirma: el límite no estaba en el prompt. El único error es la pregunta 8, de interpretación de la forma de la respuesta (Sección 5.3, caso 6).
+- **I4.** Con el mismo modelo y el mismo prompt, el razonamiento corrige la pregunta 8 y aprueba las 12. Multiplica casi por nueve los tokens de salida y lleva la latencia a 6,9 s, todavía por debajo de I2; evaluar las 12 preguntas sigue costando unos pocos centavos de dólar. Su aporte se apoya en una sola pregunta.
 
 **Tabla 9.** Generalización: casos aprobados en el golden set y en la reserva.
 
@@ -280,9 +284,10 @@ La Tabla 7 compara las configuraciones con las mismas métricas; la Figura 5 mue
 | B0 | 50% | 40% | 30% | 8% | +22 p.p. | 5,2 s |
 | I1 | 60% | 80% | 60% | 75% | −15 p.p. | 4,6 s |
 | I2 | 70% | 80% | 60% | 75% | −15 p.p. | 13,7 s |
-| I3 | 100% | 100% | 100% | 100% | 0 p.p. | 8,6 s |
+| I3 | 100% | 100% | 100% | 92% | +8 p.p. | 1,8 s |
+| I4 | 100% | 100% | 100% | 100% | 0 p.p. | 5,9 s |
 
-Las iteraciones de prompt pierden 15 p.p. en la reserva: parte de su mejora en el golden set era ajuste a esas preguntas. Los errores de la reserva son del mismo tipo (universo solo en el denominador en R9; concepto no asociado a su definición en R2; errores de construcción con el plan en R3 y R7). I1 e I2 aprueban la misma cantidad pero no las mismas preguntas. B0 rinde mejor en la reserva porque varias preguntas son directas (una cantidad absoluta, proporciones dentro de un solo universo). El modelo final aprueba las 10, incluidas las que combinan pasos de forma nueva (R7, R8, R10).
+Las iteraciones de prompt pierden 15 p.p. en la reserva: parte de su mejora en el golden set era ajuste a esas preguntas. Los errores de la reserva son del mismo tipo (universo solo en el denominador en R9; concepto no asociado a su definición en R2; errores de construcción con el plan en R3 y R7). I1 e I2 aprueban la misma cantidad pero no las mismas preguntas. B0 rinde mejor en la reserva porque varias preguntas son directas (una cantidad absoluta, proporciones dentro de un solo universo). Las dos configuraciones de Flash aprueban las 10, incluidas las que combinan pasos de forma nueva (R7, R8, R10): en la reserva, el razonamiento no agrega casos aprobados.
 
 **Prototipo de agente.** No se evaluó con el golden set en modo agente (Sección 6). Sobre cuatro preguntas de prueba respondió en 2 o 3 pasos, entre 3,1 y 5,4 s y entre 4.437 y 6.992 tokens de entrada, con valores que coinciden con el informe cuando la cifra está publicada (Anexo C).
 
@@ -297,7 +302,7 @@ FROM individual
 WHERE ANO4 = 2026 AND TRIMESTRE = 1
 ```
 
-Causa raíz: el modelo no conoce la definición del INDEC; usa ocupados en lugar de la PEA en el numerador y la población de 10 años y más con entrevista en lugar de toda la población en el denominador. La consulta es válida y el número es plausible. Corrección: reglas del dominio en el prompt (I1), que incluyen cada tasa oficial con su numerador y su denominador. Resultado: corregida en I1, I2 e I3.
+Causa raíz: el modelo no conoce la definición del INDEC; usa ocupados en lugar de la PEA en el numerador y la población de 10 años y más con entrevista en lugar de toda la población en el denominador. La consulta es válida y el número es plausible. Corrección: reglas del dominio en el prompt (I1), que incluyen cada tasa oficial con su numerador y su denominador. Resultado: corregida en todas las configuraciones siguientes.
 
 **Caso 2 — Acierto casual sin ponderar (B0, pregunta 3).** Entrada: «¿Cuál es el nivel educativo más frecuente entre los desocupados?». Salida: «Secundario completo», correcta, pero la consulta ordena por `COUNT(*)`. Causa raíz: el modelo cuenta filas; el resultado coincide porque el nivel más frecuente en la muestra es también el de la población. Corrección: la regla de ponderación de I1; además, el chequeo de ponderador evita contar este caso como aprobado. Resultado: aprobada desde I1.
 
@@ -310,13 +315,27 @@ FROM individual
 WHERE ESTADO = 1;
 ```
 
-Causa raíz: la condición de informalidad se aplica al denominador pero no al numerador, que cuenta a todos los cuentapropistas ocupados. La definición de informales y la regla de la tasa de un grupo estaban en el prompt. Corrección intentada: planificación (I2), sin éxito: el plan definió como universo «los ocupados» y omitió a los informales (24,2%). Resultado: corregida solo con el cambio de modelo (I3), que usa `ESTADO = 1 AND EMPLEO = 2` como universo. Es la misma falla que se repite en la reserva (R9).
+Causa raíz: la condición de informalidad se aplica al denominador pero no al numerador, que cuenta a todos los cuentapropistas ocupados. La definición de informales y la regla de la tasa de un grupo estaban en el prompt. Corrección intentada: planificación (I2), sin éxito: el plan definió como universo «los ocupados» y omitió a los informales (24,2%). Resultado: corregida solo con el cambio de modelo (I3 e I4), que usa `ESTADO = 1 AND EMPLEO = 2` como universo. Es la misma falla que se repite en la reserva (R9).
 
-**Caso 4 — Plan correcto, SQL inválido (I2, pregunta 12).** Entrada: «¿Cuántas personas viven en el aglomerado más poblado (en miles)?». El plan es correcto (toda la población, cantidad en miles para el aglomerado más poblado), pero la subconsulta agrupa por una columna inexistente (`aglo`) y la ejecución falla. Causa raíz: el modelo no traduce de forma confiable un plan correcto a SQL cuando el prompt crece. Corrección: cambio de modelo (I3), que resuelve la pregunta con `WHERE AGLOMERADO = (SELECT AGLOMERADO … ORDER BY SUM(PONDERA) DESC LIMIT 1)`.
+**Caso 4 — Plan correcto, SQL inválido (I2, pregunta 12).** Entrada: «¿Cuántas personas viven en el aglomerado más poblado (en miles)?». El plan es correcto (toda la población, cantidad en miles para el aglomerado más poblado), pero la subconsulta agrupa por una columna inexistente (`aglo`) y la ejecución falla. Causa raíz: el modelo no traduce de forma confiable un plan correcto a SQL cuando el prompt crece. Corrección: cambio de modelo. I3 agrupa por aglomerado, ordena por población y se queda con el primero; I4 lo resuelve con `WHERE AGLOMERADO = (SELECT AGLOMERADO … ORDER BY SUM(PONDERA) DESC LIMIT 1)`.
 
-**Caso 5 — Respuesta correcta con filtro inventado (I2, pregunta 10).** Entrada: «¿Cuántos aglomerados tienen una tasa de actividad mayor que la del total?». Salida: 8, correcta, pero la consulta agrega `AGLOMERADO != 9`, que excluye a Comodoro Rivadavia-Rada Tilly; el resultado coincide porque ese aglomerado no cambia la cuenta. Causa raíz: el modelo agrega una condición que no está en la pregunta ni en el plan. Corrección: el chequeo de universo lo detecta y el caso no se aprueba; con I3 desaparece. Sin el chequeo de estructura, la exactitud de I2 se habría reportado como 10 de 12 aprobadas.
+**Caso 5 — Respuesta correcta con filtro inventado (I2, pregunta 10).** Entrada: «¿Cuántos aglomerados tienen una tasa de actividad mayor que la del total?». Salida: 8, correcta, pero la consulta agrega `AGLOMERADO != 9`, que excluye a Comodoro Rivadavia-Rada Tilly; el resultado coincide porque ese aglomerado no cambia la cuenta. Causa raíz: el modelo agrega una condición que no está en la pregunta ni en el plan. Corrección: el chequeo de universo lo detecta y el caso no se aprueba; con I3 e I4 desaparece. Sin el chequeo de estructura, la exactitud de I2 se habría reportado como 10 de 12 aprobadas.
 
-**Errores del propio pipeline de evaluación.** (a) La primera versión del chequeo de universo buscaba texto y aprobaba consultas que dividían por toda la población; se reemplazó por el análisis con sqlglot. (b) La normalización tomaba el código de aglomerado como respuesta numérica; se excluyeron las columnas de código. (c) Una primera versión del prompt de I1 usaba como ejemplos el SQL de preguntas evaluadas, lo que inflaba la exactitud; se reemplazaron por ejemplos de preguntas no evaluadas. (d) DeepSeek V4.1 Flash agotaba el límite inicial de tokens razonando, sin llegar a escribir el SQL; se fijó `max_tokens = 8192`.
+**Caso 6 — Cálculo correcto, respuesta con otra forma (I3, pregunta 8).** Entrada: «¿Cuál es la tasa de desocupación más baja entre los aglomerados?». Salida: el código 18 (Santiago del Estero-La Banda), en lugar de 0,7%:
+
+```sql
+SELECT AGLOMERADO
+FROM individual
+WHERE ESTADO IN (1, 2)
+GROUP BY AGLOMERADO
+ORDER BY SUM(CASE WHEN ESTADO = 2 THEN PONDERA ELSE 0 END) * 1.0
+         / SUM(PONDERA) ASC
+LIMIT 1
+```
+
+Causa raíz: el universo, la tasa y el orden son correctos, pero la consulta devuelve el aglomerado que tiene la tasa más baja y no la tasa; la estructura es correcta y la respuesta no. Es un error de interpretación de la forma de la respuesta, no de dominio ni de SQL. Corrección: activar el razonamiento (I4), que con el mismo cálculo devuelve el aglomerado junto con su tasa.
+
+**Errores del propio pipeline de evaluación.** (a) La primera versión del chequeo de universo buscaba texto y aprobaba consultas que dividían por toda la población; se reemplazó por el análisis con sqlglot. (b) La normalización tomaba el código de aglomerado como respuesta numérica; se excluyeron las columnas de código. (c) Una primera versión del prompt de I1 usaba como ejemplos el SQL de preguntas evaluadas, lo que inflaba la exactitud; se reemplazaron por ejemplos de preguntas no evaluadas. (d) DeepSeek V4.1 Flash con razonamiento agotaba el límite inicial de tokens razonando, sin llegar a escribir el SQL; se fijó `max_tokens = 8192`.
 
 ---
 
@@ -324,15 +343,15 @@ Causa raíz: la condición de informalidad se aplica al denominador pero no al n
 
 **Logros.** El objetivo central se cumplió dentro del alcance acotado: el sistema final responde las 12 preguntas del golden set y las 10 de la reserva con el valor publicado por el INDEC y la estructura correcta, frente a 1 de 12 del baseline. Las respuestas son auditables: el prototipo devuelve el resultado, el SQL y los supuestos. La evaluación por ejecución con verificación del universo resultó necesaria: detectó al menos un acierto numérico con un filtro inventado (caso 5) y uno sin ponderar (caso 2).
 
-**Hallazgos.** (1) El error dominante de un modelo general en este dominio es de universo, no de SQL. (2) Las definiciones del dominio en el prompt explican la mayor parte de la mejora (de 1 a 9 aprobados). (3) Con un modelo de 9B sin razonamiento, las técnicas de prompting adicionales redistribuyen los errores en lugar de eliminarlos, y parte de la mejora no generaliza (−15 p.p. en la reserva). (4) El cambio a un modelo más capaz y con razonamiento cerró la brecha sin cambiar el prompt.
+**Hallazgos.** (1) El error dominante de un modelo general en este dominio es de universo, no de SQL. (2) Las definiciones del dominio en el prompt explican la mayor parte de la mejora (de 1 a 9 aprobados). (3) Con un modelo de 9B, las técnicas de prompting adicionales redistribuyen los errores en lugar de eliminarlos, y parte de la mejora no generaliza (−15 p.p. en la reserva). (4) El cambio a un modelo más capaz, con el mismo prompt y sin razonamiento, explica la mayor parte del salto final (de 9 a 11 aprobados en el golden set y de 6 a 10 en la reserva); activar el razonamiento corrigió el último error, de interpretación (de 11 a 12).
 
 **Limitaciones.**
 
 1. **Evaluación de un solo paso.** Las métricas miden una generación de SQL por pregunta; el agente, que puede corregir sus consultas, no se evaluó con el golden set ni la reserva. Sus resultados (Anexo C) son una muestra de cuatro preguntas, sin métricas sistemáticas.
-2. **Conjuntos chicos y saturados.** 22 preguntas de un único informe; con el sistema final ambos conjuntos dan 100% y ya no permiten comparar mejoras. Cada pregunta vale 8,3 o 10 p.p.
+2. **Conjuntos chicos y saturados.** 22 preguntas de un único informe; con el sistema final ambos conjuntos dan 100% y ya no permiten comparar mejoras: I3 e I4 difieren en una sola pregunta. Cada pregunta vale 8,3 o 10 p.p.
 3. **Generalización limitada.** La reserva mide preguntas nuevas sobre conceptos y columnas conocidos, no temas nuevos (ingresos, hogares, series de varios trimestres).
-4. **Aporte de las reglas al modelo final no medido.** I3 usa el prompt de I2; no se midió el desempeño de DeepSeek V4.1 Flash con el prompt del baseline.
-5. **Modelo y razonamiento confundidos.** I3 cambia el modelo y activa el razonamiento a la vez; no se midió por separado cuánto aporta cada uno (por ejemplo, DeepSeek V4.1 Flash sin razonamiento).
+4. **Aporte de las reglas al modelo final no medido.** I3 e I4 usan el prompt de I2; no se midió el desempeño de DeepSeek V4.1 Flash con el prompt del baseline.
+5. **Poca evidencia sobre el razonamiento.** I4 se diferencia de I3 en una sola pregunta del golden set y en ninguna de la reserva, con una corrida por configuración; no alcanza para afirmar que el razonamiento mejore el resultado en general.
 6. **Chequeo de estructura imperfecto.** El análisis del universo da falsos negativos con CTE, y los chequeos de columnas y ponderador verifican presencia, no uso.
 7. **Confiabilidad estadística.** El INDEC advierte que estimaciones con coeficiente de variación mayor a 25% no son confiables (por ejemplo, la desocupación de Santiago del Estero-La Banda: 53,7%) [1]. Ni la evaluación ni el agente lo contemplan.
 8. **Ambigüedad.** El agente elige una interpretación sin pedir aclaración ante preguntas ambiguas.
@@ -341,7 +360,7 @@ Causa raíz: la condición de informalidad se aplica al denominador pero no al n
 
 **Aprendizajes del equipo.** Definir el golden set con una referencia externa antes de elegir modelos permitió detectar errores que la exactitud sola no mostraba. Elegir el baseline con un modelo que ya escribe SQL fue necesario para que las iteraciones midieran conocimiento del dominio y no sintaxis; un primer intento con Llama 3.1 8B obligaba a dedicar iteraciones a enseñar SQL. Tomar decisiones con el golden set y dejar la reserva intacta mostró que parte de la mejora de las iteraciones de prompt era ajuste. Haríamos distinto: escribir la reserva desde el inicio y fijar el proveedor de inferencia desde la primera medición.
 
-**Trabajo futuro.** A corto plazo: evaluar el agente completo (exactitud, pasos, costo, latencia) sobre ambos conjuntos; medir el modelo final con los prompts de B0 e I1 y sin razonamiento, para separar el aporte del modelo, del prompt y del razonamiento; ampliar el golden set con preguntas más difíciles y una reserva nueva; incorporar advertencias de confiabilidad a partir de los coeficientes de variación. A mediano plazo: una capa semántica con métricas curadas (por ejemplo, `tasa_desocupacion(filtros, agrupar_por)`) que el agente invoque en lugar de reconstruir cada definición; sumar trimestres y la tabla de hogares. Para pasar de la prueba de concepto a un MVP: separar la ingesta en un proceso programado por trimestre, servir la base en un motor con control de acceso, exponer el agente como servicio (API o servidor MCP) con límites de tiempo, reintentos y registro de cada pregunta con su SQL para auditoría.
+**Trabajo futuro.** A corto plazo: evaluar el agente completo (exactitud, pasos, costo, latencia) sobre ambos conjuntos; medir el modelo final con los prompts de B0 e I1, para separar el aporte del prompt del del modelo; repetir cada configuración varias veces para estimar la variabilidad y el aporte del razonamiento; ampliar el golden set con preguntas más difíciles y una reserva nueva; incorporar advertencias de confiabilidad a partir de los coeficientes de variación. A mediano plazo: una capa semántica con métricas curadas (por ejemplo, `tasa_desocupacion(filtros, agrupar_por)`) que el agente invoque en lugar de reconstruir cada definición; sumar trimestres y la tabla de hogares. Para pasar de la prueba de concepto a un MVP: separar la ingesta en un proceso programado por trimestre, servir la base en un motor con control de acceso, exponer el agente como servicio (API o servidor MCP) con límites de tiempo, reintentos y registro de cada pregunta con su SQL para auditoría.
 
 **Consideraciones éticas.** Los microdatos son públicos y anonimizados por el INDEC (los hogares se identifican con un código) y el sistema produce solo agregados ponderados. A las APIs de los modelos se envían el esquema, las reglas, la pregunta y, en el agente, resultados de consultas acotados a 50 filas. La EPH cubre 31 aglomerados urbanos: sus resultados no representan a la población rural. El principal riesgo es una cifra plausible con un universo equivocado; por eso cada respuesta expone el SQL y los supuestos, y las cifras que el INDEC no publica deben presentarse como estimaciones propias, no oficiales. El sistema no reemplaza las publicaciones oficiales ni constituye asesoramiento para decisiones económicas o de política pública; ante una pregunta fuera de alcance o una estimación de baja confiabilidad debería derivar a las fuentes del INDEC o a un analista. El link público de Gradio permite usar la clave de API de quien ejecuta el notebook y debe compartirse con cuidado.
 
