@@ -1,8 +1,8 @@
-<section id="evaluacion" class="dark" style="padding:128px 128px 160px">
+<section id="evaluacion" class="dark" style="padding:104px 128px 120px">
 <p class="eyebrow">Resumen de la evaluación</p>
-<h2>Las reglas del dominio llevaron de 1 a 9 casos aprobados; el modelo grande, a 12</h2>
+<h2 style="margin-bottom:28px">Las reglas llevaron de 1 a 9 casos aprobados; el modelo grande, a 11; el razonamiento, a 12</h2>
 <div class="row" style="gap:56px;align-items:flex-start">
-<div style="flex:1.1;display:flex;flex-direction:column;gap:14px">
+<div style="flex:1.1;display:flex;flex-direction:column;gap:10px">
 <div class="row small" style="gap:24px;color:#C9D3E3">
 <span><span style="display:inline-block;width:20px;height:20px;background:#B8C4D6;border-radius:4px"></span> Respuesta correcta</span>
 <span><span style="display:inline-block;width:20px;height:20px;background:#5FA8E0;border-radius:4px"></span> Estructura correcta</span>
@@ -10,37 +10,44 @@
 </div>
 <div class="rise">
 <p class="small" style="font-weight:600">B0 · Qwen 3.5 9B, solo el esquema <span class="muted" style="font-weight:400">· 6,1 s por pregunta</span></p>
-<div class="barrow"><div class="bar" style="width:14%;background:#B8C4D6"></div><span class="barval">17%</span></div>
-<div class="barrow"><div class="bar" style="width:7%;background:#5FA8E0"></div><span class="barval">8%</span></div>
-<div class="barrow"><div class="bar" style="width:7%;background:#F2A260"></div><span class="barval">8%</span></div>
+<div class="barrow"><div class="bar" style="height:20px;width:14%;background:#B8C4D6"></div><span class="barval" style="font-size:20px">17%</span></div>
+<div class="barrow"><div class="bar" style="height:20px;width:7%;background:#5FA8E0"></div><span class="barval" style="font-size:20px">8%</span></div>
+<div class="barrow"><div class="bar" style="height:20px;width:7%;background:#F2A260"></div><span class="barval" style="font-size:20px">8%</span></div>
 </div>
 <div class="rise d1">
 <p class="small" style="font-weight:600">I1 · + reglas del dominio <span class="muted" style="font-weight:400">· 4,9 s</span></p>
-<div class="barrow"><div class="bar" style="width:63%;background:#B8C4D6"></div><span class="barval">75%</span></div>
-<div class="barrow"><div class="bar" style="width:77%;background:#5FA8E0"></div><span class="barval">92%</span></div>
-<div class="barrow"><div class="bar" style="width:63%;background:#F2A260"></div><span class="barval">75%</span></div>
+<div class="barrow"><div class="bar" style="height:20px;width:63%;background:#B8C4D6"></div><span class="barval" style="font-size:20px">75%</span></div>
+<div class="barrow"><div class="bar" style="height:20px;width:77%;background:#5FA8E0"></div><span class="barval" style="font-size:20px">92%</span></div>
+<div class="barrow"><div class="bar" style="height:20px;width:63%;background:#F2A260"></div><span class="barval" style="font-size:20px">75%</span></div>
 </div>
 <div class="rise d2">
 <p class="small" style="font-weight:600">I2 · + planificar antes del SQL <span class="muted" style="font-weight:400">· 12,7 s</span></p>
-<div class="barrow"><div class="bar" style="width:70%;background:#B8C4D6"></div><span class="barval">83%</span></div>
-<div class="barrow"><div class="bar" style="width:63%;background:#5FA8E0"></div><span class="barval">75%</span></div>
-<div class="barrow"><div class="bar" style="width:63%;background:#F2A260"></div><span class="barval">75%</span></div>
+<div class="barrow"><div class="bar" style="height:20px;width:70%;background:#B8C4D6"></div><span class="barval" style="font-size:20px">83%</span></div>
+<div class="barrow"><div class="bar" style="height:20px;width:63%;background:#5FA8E0"></div><span class="barval" style="font-size:20px">75%</span></div>
+<div class="barrow"><div class="bar" style="height:20px;width:63%;background:#F2A260"></div><span class="barval" style="font-size:20px">75%</span></div>
 </div>
 <div class="rise d3">
-<p class="small" style="font-weight:600">I3 · DeepSeek V4.1 Flash con razonamiento, mismo prompt que I2 <span class="muted" style="font-weight:400">· 11,0 s</span></p>
-<div class="barrow"><div class="bar" style="width:84%;background:#B8C4D6"></div><span class="barval">100%</span></div>
-<div class="barrow"><div class="bar" style="width:84%;background:#5FA8E0"></div><span class="barval">100%</span></div>
-<div class="barrow"><div class="bar" style="width:84%;background:#F2A260"></div><span class="barval">100%</span></div>
+<p class="small" style="font-weight:600">I3 · DeepSeek V4.1 Flash, mismo prompt que I2 <span class="muted" style="font-weight:400">· 1,2 s</span></p>
+<div class="barrow"><div class="bar" style="height:20px;width:77%;background:#B8C4D6"></div><span class="barval" style="font-size:20px">92%</span></div>
+<div class="barrow"><div class="bar" style="height:20px;width:84%;background:#5FA8E0"></div><span class="barval" style="font-size:20px">100%</span></div>
+<div class="barrow"><div class="bar" style="height:20px;width:77%;background:#F2A260"></div><span class="barval" style="font-size:20px">92%</span></div>
+</div>
+<div class="rise d4">
+<p class="small" style="font-weight:600">I4 · + razonamiento <span class="muted" style="font-weight:400">· 6,9 s</span></p>
+<div class="barrow"><div class="bar" style="height:20px;width:84%;background:#B8C4D6"></div><span class="barval" style="font-size:20px">100%</span></div>
+<div class="barrow"><div class="bar" style="height:20px;width:84%;background:#5FA8E0"></div><span class="barval" style="font-size:20px">100%</span></div>
+<div class="barrow"><div class="bar" style="height:20px;width:84%;background:#F2A260"></div><span class="barval" style="font-size:20px">100%</span></div>
 </div>
 </div>
-<div class="col" style="flex:0.9;gap:18px">
-<p class="decision" style="font-size:24px"><b>B0:</b> el modelo arma bien las consultas, pero 7 de sus 10 errores son de universo: no conoce cómo define el INDEC cada tasa.</p>
-<p class="decision" style="font-size:24px"><b>I1:</b> las definiciones del INDEC en el prompt corrigen 8 de esos 10 errores.</p>
-<p class="decision" style="font-size:24px"><b>I2:</b> pedir un plan corrige dos errores de interpretación, pero rompe dos preguntas que I1 resolvía. Cambia unos errores por otros.</p>
-<p class="decision" style="font-size:24px"><b>I3:</b> con el mismo prompt, un modelo más capaz y con razonamiento aprueba las 12; el límite no era el prompt.</p>
-<div class="card" style="padding:24px"><p class="small"><b>Reserva (10 preguntas nuevas), casos aprobados:</b> B0 30%, I1 60%, I2 60%, I3 100%.</p></div>
+<div class="col" style="flex:0.9;gap:14px">
+<p class="decision" style="font-size:22px"><b>B0:</b> el modelo arma bien las consultas, pero 7 de sus 10 errores son de universo: no conoce cómo define el INDEC cada tasa.</p>
+<p class="decision" style="font-size:22px"><b>I1:</b> las definiciones del INDEC en el prompt corrigen 8 de esos 10 errores.</p>
+<p class="decision" style="font-size:22px"><b>I2:</b> pedir un plan corrige dos errores de interpretación, pero rompe dos preguntas que I1 resolvía. Cambia unos errores por otros.</p>
+<p class="decision" style="font-size:22px"><b>I3:</b> con el mismo prompt, un modelo más capaz aprueba 11; el límite no era el prompt.</p>
+<p class="decision" style="font-size:22px"><b>I4:</b> el razonamiento corrige la pregunta que faltaba, a 6,9 s por pregunta.</p>
+<div class="card" style="padding:24px"><p class="small"><b>Reserva (10 preguntas nuevas), casos aprobados:</b> B0 30%, I1 60%, I2 60%, I3 100%, I4 100%.</p></div>
 </div>
 </div>
 <p class="source">Golden set de 12 preguntas, temperatura 0, proveedor fijo. Latencia promedio por pregunta: generación del SQL y ejecución.</p>
-<aside>Este es el centro del trabajo. Partimos de un baseline mínimo: Qwen 3.5 9B, un modelo abierto y chico, solo con la descripción de las columnas. Acierta 2 de 12 y aprueba 1. Sabe armar las consultas, pero 7 de sus 10 errores son de universo. Primera iteración: agregamos al prompt las reglas del dominio que salieron del EDA; sube a 9 aprobados, sin aumentar la latencia. Segunda iteración: le pedimos planificar universo, numerador y denominador antes del SQL; corrige dos preguntas de interpretación, pero rompe otras dos: cambia unos errores por otros. Eso nos dio la hipótesis de que el límite no era el prompt sino el modelo. Tercera iteración: mismo prompt, DeepSeek V4.1 Flash con razonamiento: 12 de 12, a una latencia parecida. Y en 10 preguntas de reserva, que nunca usamos para ajustar los prompts, las iteraciones de prompt bajan a 60% y el modelo grande mantiene 100%: generaliza. ~1 minuto y medio.</aside>
+<aside>Este es el centro del trabajo. Partimos de un baseline mínimo: Qwen 3.5 9B, un modelo abierto y chico, solo con la descripción de las columnas. Acierta 2 de 12 y aprueba 1. Sabe armar las consultas, pero 7 de sus 10 errores son de universo. Primera iteración: agregamos al prompt las reglas del dominio que salieron del EDA; sube a 9 aprobados, sin aumentar la latencia. Segunda iteración: le pedimos planificar universo, numerador y denominador antes del SQL; corrige dos preguntas de interpretación, pero rompe otras dos: cambia unos errores por otros. Eso nos dio la hipótesis de que el límite no era el prompt sino el modelo. Tercera iteración: mismo prompt, DeepSeek V4.1 Flash, también sin razonamiento: 11 de 12. Cuarta: el mismo Flash con razonamiento: 12 de 12, a 6,9 segundos por pregunta. Así separamos el aporte del modelo, de 9 a 11, y el del razonamiento, de 11 a 12. Y en 10 preguntas de reserva, que nunca usamos para ajustar los prompts, las iteraciones de prompt bajan a 60% y Flash mantiene 100%, con y sin razonamiento: generaliza. ~1 minuto y medio.</aside>
 </section>

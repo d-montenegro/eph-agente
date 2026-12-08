@@ -1,0 +1,28 @@
+<section id="iter_i4" class="dark">
+<p class="eyebrow">Iteración 4 · DeepSeek V4.1 Flash con razonamiento, mismo prompt que la iteración 2</p>
+<h2>Con razonamiento, Flash corrige la pregunta que faltaba y aprueba las 12</h2>
+<div class="row" style="gap:48px;align-items:flex-start">
+<div class="col" style="flex:1;gap:24px">
+<div class="row rise" style="gap:40px"><div><p class="metric">12/12</p><p class="small muted">respuestas correctas</p></div><div><p class="metric">12/12</p><p class="small muted">casos aprobados</p></div><div><p class="metric">6,9 s</p><p class="small muted">por pregunta</p></div></div>
+<p class="small rise" style="margin-top:-8px"><span class="muted">Tokens promedio por pregunta:</span> <b>1.533</b> <span class="muted">de entrada ·</span> <b>1.469</b> <span class="muted">de salida</span> <span class="muted">(<b>1.258</b> de razonamiento)</span></p>
+<div class="rise d1"><h3>Análisis</h3><ul class="it"><li>Solo cambia el razonamiento: mismo modelo y mismo prompt que la iteración 3.</li><li>Corrige la 8: devuelve, junto con el aglomerado, su tasa de desocupación.</li><li>Razonar multiplica casi por nueve los tokens de salida; la latencia pasa de 1,2 a 6,9 s, menos que la iteración 2 (12,7 s).</li></ul></div>
+<p class="decision rise d2"><b>Conclusión:</b> el razonamiento corrige el único error que quedaba, a un costo comparable al de las iteraciones anteriores. Es la configuración del agente, aunque su aporte se mide en una sola pregunta.</p>
+</div>
+<div class="col rise d3" style="flex:1.1;gap:16px">
+<div class="card" style="background:#0E1830;border-color:#33507F;color:#F7F6F2;flex:none;padding:28px">
+<p class="small" style="color:#8CC4EE;font-weight:600;margin-bottom:12px">Pregunta 8 · «¿Cuál es la tasa de desocupación más baja entre los aglomerados?»</p>
+<pre>SELECT AGLOMERADO,
+       SUM(CASE WHEN ESTADO = 2
+                THEN PONDERA ELSE 0 END) * 1.0
+       / SUM(PONDERA) AS <span style="color:#8CC4EE">tasa_desocupacion</span>
+FROM individual
+WHERE ESTADO IN (1, 2)
+GROUP BY AGLOMERADO
+ORDER BY tasa_desocupacion ASC
+LIMIT 1;</pre>
+</div>
+<p class="small"><b>Resultado: 0,7%. Esperado: 0,7%.</b> <span class="muted">El mismo cálculo que en la iteración 3, pero ahora devuelve la tasa junto con el aglomerado.</span></p>
+</div>
+</div>
+<aside>Cuarta iteración: mismo modelo y mismo prompt, ahora con razonamiento. Lo activamos con el mismo criterio que lo apagamos en Qwen: el costo. En Qwen tardaba unos 5 minutos por pregunta; en Flash, 6,9 segundos, menos que la iteración 2. Aprueba las 12. El ejemplo es la pregunta 8, la que fallaba sin razonamiento: hace el mismo cálculo, pero ahora devuelve la tasa además del aglomerado. En la reserva aprueba 10 de 10, igual que sin razonamiento. Lo usamos en el agente, pero con honestidad: su aporte se mide en una sola pregunta, así que la evidencia es débil. ~45 segundos.</aside>
+</section>
