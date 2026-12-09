@@ -11,10 +11,8 @@
 <div class="col rise d3" style="flex:1.1;gap:16px">
 <div class="card" style="background:#14213D;border-color:#14213D;color:#F7F6F2;flex:none;padding:28px">
 <p class="small" style="color:#8CC4EE;font-weight:600;margin-bottom:12px">Pregunta 12 · «¿Cuántas personas viven en el aglomerado más poblado (en miles)?»</p>
-<pre><span style="color:#9AA8BF">-- Universo: toda la población (sin filtros…)
--- Respuesta: una cantidad de personas en
---   miles, para el aglomerado más poblado.</span>
-SELECT SUM(PONDERA) * 1.0 / 1000.0
+<pre>SELECT SUM(PONDERA) * 1.0 / 1000.0
+       AS personas_en_miles
 FROM (
     SELECT <span style="color:#F2A260">aglo</span>, SUM(PONDERA) AS total_poblacion
     FROM individual
@@ -23,7 +21,7 @@ FROM (
     LIMIT 1
 ) AS mas_poblado;</pre>
 </div>
-<p class="small"><b>Resultado: error de ejecución. Esperado: 13.229 mil.</b> <span class="muted">El plan es correcto (abreviado arriba), pero la consulta usa una columna que no existe.</span></p>
+<p class="small"><b>Resultado: error de ejecución. Esperado: 13.229 mil.</b> <span class="muted">Según el análisis, el plan era correcto, pero la consulta inventa la columna aglo.</span></p>
 </div>
 </div>
 <aside>Segunda iteración: le pedimos que antes del SQL escriba un plan como comentarios: universo, numerador, denominador y forma de la respuesta. Corrige las dos preguntas de interpretación, pero rompe otras dos. En el ejemplo, el plan es correcto y el SQL no lo sigue: inventa la columna aglo y la consulta falla. Los casos aprobados quedan en 9. De ahí sale la hipótesis: con un modelo de este tamaño, cambiar el prompt redistribuye los errores; el límite no estaría en el prompt sino en el modelo. ~45 segundos.</aside>
